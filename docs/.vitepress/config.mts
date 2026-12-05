@@ -6,6 +6,9 @@ export default withMermaid(defineConfig({
   title: "小海的技术笔记",
   description: "Java 开发者的实战教程：VPN、云服务、自动化",
   lang: 'zh-CN',
+  head: [
+    ['script', { defer: '', src: 'https://monitor.xiaohaixiong.com/t.js', 'data-site': 'blog' }],
+  ],
   srcExclude: ['public/**'],
   ignoreDeadLinks: [/^http:\/\/localhost/],
   themeConfig: {    nav: [
