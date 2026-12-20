@@ -10,7 +10,7 @@ export default withMermaid(defineConfig({
     ['script', { defer: '', src: 'https://monitor.xiaohaixiong.com/t.js', 'data-site': 'blog' }],
   ],
   srcExclude: ['public/**'],
-  ignoreDeadLinks: [/^http:\/\/localhost/],
+  ignoreDeadLinks: [/^http:\/\/localhost/, /^\/guides\//],
   themeConfig: {    nav: [
       { text: '首页', link: '/' },
       { text: '教程', link: '/tutorials/' },
@@ -32,6 +32,7 @@ export default withMermaid(defineConfig({
             { text: 'Claude 桌面版 Try again：两轮根因、诊断与改法', link: '/tutorials/claude-desktop-try-again' },
             { text: '从零把 Claude 接到美国静态住宅 IP', link: '/tutorials/residential-proxy-vps-relay' },
             { text: 'AdsPower 住宅出口 IP 变 ---：排障与验收', link: '/tutorials/adspower-resip-proxy-debug' },
+            { text: '🔒 2026 赴港实战手册（加密）', link: '/guides/hk-2026-guide.html', target: '_blank' },
           ],
         },
       ],

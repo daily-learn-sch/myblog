@@ -12,3 +12,4 @@
 - [Claude 桌面版白屏「Can't reach / Try again」：两轮根因、诊断与改法](./claude-desktop-try-again.md)
 - [从零把 Claude 接到美国静态住宅 IP](./residential-proxy-vps-relay.md)
 - [AdsPower 住宅出口 IP 变 `---`：句柄耗尽、系统代理叠层与验收标准](./adspower-resip-proxy-debug.md)
+- <a href="/guides/hk-2026-guide.html" target="_blank" rel="noopener">🔒 2026 赴港实战手册（需密码访问）</a>
