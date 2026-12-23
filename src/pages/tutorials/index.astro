@@ -154,9 +154,27 @@ const topTags = [...tagCounts.entries()]
         var emptyEl = document.getElementById('archive-empty');
         if (!grid) return;
 
-        var activeCat = '全部';
-        var activeTag = '';
+        var params = new URLSearchParams(window.location.search);
+        var activeCat = params.get('cat') || '全部';
+        var activeTag = params.get('tag') || '';
         var activeSort = 'updated';
+
+        function syncFilterButtons() {
+          document.querySelectorAll('[data-filter-cat]').forEach(function (b) {
+            var on = b.getAttribute('data-filter-cat') === activeCat;
+            b.classList.toggle('f-gradient-btn', on);
+            b.classList.toggle('f-card', !on);
+            b.style.color = on ? '#ffffff' : 'var(--muted)';
+          });
+          document.querySelectorAll('[data-filter-tag]').forEach(function (b) {
+            var on = (b.getAttribute('data-filter-tag') || '') === activeTag;
+            b.classList.toggle('f-pill', on);
+            b.classList.toggle('f-surface-2', !on);
+            b.style.color = on ? 'var(--accent)' : 'var(--muted)';
+          });
+        }
+        syncFilterButtons();
+        apply();
 
         function apply() {
           var cards = Array.from(grid.querySelectorAll('[data-article-card]'));

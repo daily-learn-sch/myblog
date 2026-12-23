@@ -3,7 +3,6 @@ import { ClientRouter } from 'astro:transitions';
 import { SITE } from '../site.config';
 import { getAllTutorials, formatDate } from '../utils/tutorials';
 import Navbar from '../components/Navbar.astro';
-import ThemeStudio from '../components/ThemeStudio.astro';
 import CommandPalette from '../components/CommandPalette.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/global.css';
@@ -156,7 +155,6 @@ const jsonLd = articleMeta
       currentPath={normalizedPath}
       articleTitle={articleMeta?.shortTitle}
     />
-    <ThemeStudio />
     <CommandPalette searchIndex={searchIndex} />
 
     <main class="flex-1 w-full">

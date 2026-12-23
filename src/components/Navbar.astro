@@ -1,5 +1,6 @@
 ---
 import { SITE } from '../site.config';
+import ThemeStudio from './ThemeStudio.astro';
 
 interface Props {
   currentPath: string;
@@ -18,32 +19,27 @@ const navLinks = [
 ];
 ---
 
-<header class="sticky top-0 z-40 px-3 sm:px-6 pt-3 pb-2 pointer-events-none">
-  <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
-    <!-- Brand Pill -->
+<header class="site-header sticky top-0 z-40">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+    <!-- Left Brand -->
     <a
       href="/"
-      class="pointer-events-auto f-card px-3 py-2 flex items-center gap-2 no-underline shrink-0"
-      style="border-radius: 999px; color: var(--ink);"
+      class="flex items-center gap-2.5 no-underline shrink-0"
+      style="color: var(--ink);"
       aria-label={SITE.title}
     >
-      <span class="w-6 h-6 rounded-full f-gradient-btn inline-flex items-center justify-center text-xs font-bold shrink-0">海</span>
-      <span class="text-xs sm:text-sm font-bold tracking-tight">{SITE.title}</span>
+      <span class="w-7 h-7 rounded-lg f-gradient-btn inline-flex items-center justify-center text-xs font-bold shrink-0">海</span>
+      <span class="text-sm font-bold tracking-tight">{SITE.title}</span>
     </a>
 
-    <!-- Center Floating Capsule / Dynamic Island (desktop) -->
-    <div
-      id="nav-center-island"
-      class="hidden md:flex pointer-events-auto f-card px-1.5 py-1 items-center gap-1 transition-all duration-300"
-      style="border-radius: 999px;"
-    >
-      <!-- Default Nav State -->
+    <!-- Center Navigation / Dynamic Island on Article Scroll (desktop) -->
+    <div id="nav-center-island" class="hidden md:flex items-center">
       <nav id="nav-default-links" class="flex items-center gap-1" aria-label="主导航">
         {navLinks.map((item) => (
           <a
             href={item.href}
-            class={`px-3.5 py-1.5 rounded-full text-xs font-medium no-underline transition ${
-              item.active ? 'f-gradient-btn' : 'hover:opacity-85'
+            class={`px-3.5 py-1.5 rounded-lg text-xs font-medium no-underline transition ${
+              item.active ? 'f-pill font-semibold' : 'hover:opacity-85'
             }`}
             style={item.active ? '' : 'color: var(--muted);'}
           >
@@ -52,7 +48,7 @@ const navLinks = [
         ))}
         <a
           href="/rss.xml"
-          class="px-3 py-1.5 rounded-full text-xs font-medium no-underline hover:opacity-85"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium no-underline hover:opacity-85"
           style="color: var(--subtle);"
           title="RSS 订阅"
         >
@@ -60,9 +56,11 @@ const navLinks = [
         </a>
       </nav>
 
-      <!-- Morphed Dynamic Island Reading Bar (shown when scrolling inside an article) -->
       {articleTitle && (
-        <div id="nav-reading-island" class="hidden items-center gap-2.5 px-2.5 py-1 text-xs max-w-md">
+        <div
+          id="nav-reading-island"
+          class="hidden items-center gap-2.5 px-3 py-1 rounded-full f-surface-2 text-xs max-w-md"
+        >
           <svg class="w-4 h-4 -rotate-90 shrink-0" style="color: var(--accent);" viewBox="0 0 36 36" aria-hidden="true">
             <circle cx="18" cy="18" r="16" fill="none" stroke="currentColor" stroke-opacity="0.2" stroke-width="4" />
             <circle
@@ -78,7 +76,7 @@ const navLinks = [
               stroke-linecap="round"
             />
           </svg>
-          <span class="font-semibold truncate max-w-[210px]" style="color: var(--ink);">{articleTitle}</span>
+          <span class="font-semibold truncate max-w-[220px]" style="color: var(--ink);">{articleTitle}</span>
           <span id="island-progress-pct" class="font-mono shrink-0" style="color: var(--accent);">0%</span>
           <button
             type="button"
@@ -100,13 +98,13 @@ const navLinks = [
       )}
     </div>
 
-    <!-- Right Controls Capsule -->
-    <div class="pointer-events-auto flex items-center gap-1.5">
+    <!-- Right Controls + Anchored Theme Studio Popover -->
+    <div class="relative flex items-center gap-1.5">
       <button
         type="button"
         data-open-cmd
-        class="f-card px-3 py-2 text-xs flex items-center gap-2 cursor-pointer hover:opacity-90"
-        style="border-radius: 999px; color: var(--muted);"
+        class="px-3 py-1.5 rounded-lg f-surface-2 text-xs flex items-center gap-2 cursor-pointer hover:opacity-90 transition"
+        style="color: var(--muted);"
         aria-label="打开命令与全文搜索面板"
       >
         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -114,14 +112,14 @@ const navLinks = [
           <path d="m21 21-4.3-4.3" />
         </svg>
         <span class="hidden sm:inline">检索 / 命令</span>
-        <kbd class="hidden sm:inline px-1.5 py-0.5 rounded font-mono text-xs f-surface-2">⌘K</kbd>
+        <kbd class="hidden sm:inline px-1.5 py-0.5 rounded font-mono text-xs" style="background: var(--surface-solid); border: 1px solid var(--line);">⌘K</kbd>
       </button>
 
       <button
         type="button"
         id="btn-theme-studio"
-        class="f-card px-3 py-2 text-xs font-medium flex items-center gap-1.5 cursor-pointer hover:opacity-90"
-        style="border-radius: 999px; color: var(--ink);"
+        class="px-3 py-1.5 rounded-lg f-surface-2 text-xs font-medium flex items-center gap-1.5 cursor-pointer hover:opacity-90 transition"
+        style="color: var(--ink);"
         aria-label="打开主题工坊"
       >
         <svg class="w-3.5 h-3.5 shrink-0" style="color: var(--accent);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -137,25 +135,28 @@ const navLinks = [
       <button
         type="button"
         id="btn-mobile-menu"
-        class="md:hidden f-card p-2 text-xs cursor-pointer"
-        style="border-radius: 999px; color: var(--ink);"
+        class="md:hidden p-1.5 rounded-lg f-surface-2 text-xs cursor-pointer"
+        style="color: var(--ink);"
         aria-label="展开导航菜单"
       >
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path d="M4 7h16M4 12h16M4 17h16" />
         </svg>
       </button>
+
+      <!-- Anchored strictly underneath the Theme button at any viewport width -->
+      <ThemeStudio />
     </div>
   </div>
 
   <!-- Mobile Dropdown Navigation -->
-  <div id="mobile-nav-drawer" class="hidden md:hidden pointer-events-auto max-w-6xl mx-auto mt-2">
-    <nav class="f-card p-2 flex flex-wrap gap-1.5 text-xs" style="background: var(--surface-solid);">
+  <div id="mobile-nav-drawer" class="hidden md:hidden border-t px-4 py-2.5" style="border-color: var(--line); background: var(--surface-solid);">
+    <nav class="max-w-6xl mx-auto flex flex-wrap gap-1.5 text-xs">
       {navLinks.map((item) => (
         <a
           href={item.href}
-          class={`px-3 py-2 rounded-xl font-medium no-underline flex-1 text-center ${
-            item.active ? 'f-gradient-btn' : 'f-surface-2'
+          class={`px-3 py-2 rounded-lg font-medium no-underline flex-1 text-center ${
+            item.active ? 'f-pill font-semibold' : 'f-surface-2'
           }`}
           style={item.active ? '' : 'color: var(--ink);'}
         >
@@ -164,7 +165,7 @@ const navLinks = [
       ))}
       <a
         href="/rss.xml"
-        class="px-3 py-2 rounded-xl font-medium no-underline f-surface-2"
+        class="px-3 py-2 rounded-lg font-medium no-underline f-surface-2"
         style="color: var(--muted);"
       >
         RSS

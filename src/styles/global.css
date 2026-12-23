@@ -225,57 +225,66 @@
   }
 }
 
-/* Flagship Components */
-.f-card {
-  position: relative;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow);
-  backdrop-filter: var(--blur);
-  -webkit-backdrop-filter: var(--blur);
-  border-radius: 18px;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
-}
+@layer components {
+  /* Flagship Components (inside @layer components so Tailwind utilities like fixed/sticky/hidden ALWAYS win) */
+  .site-header {
+    background: color-mix(in srgb, var(--surface-solid) 78%, transparent);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+  }
 
-.f-card-interactive {
-  overflow: hidden;
-}
-.f-card-interactive::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.28s ease;
-  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), var(--accent-glow), transparent 65%);
-}
-.f-card-interactive:hover::before {
-  opacity: 1;
-}
-.f-card-interactive:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent-border);
-}
+  .f-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    border-radius: 16px;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+  }
 
-.f-surface-2 {
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-}
-.f-pill {
-  background: var(--accent-soft);
-  color: var(--accent);
-  border: 1px solid var(--accent-border);
-}
-.f-gradient-btn {
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: #ffffff;
-  box-shadow: 0 6px 20px var(--accent-glow);
-}
-.f-gradient-text {
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  .f-card-interactive {
+    position: relative;
+    overflow: hidden;
+  }
+  .f-card-interactive::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.28s ease;
+    background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), var(--accent-glow), transparent 65%);
+  }
+  .f-card-interactive:hover::before {
+    opacity: 1;
+  }
+  .f-card-interactive:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-border);
+  }
+
+  .f-surface-2 {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+  }
+  .f-pill {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+  }
+  .f-gradient-btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #ffffff;
+    box-shadow: 0 6px 20px var(--accent-glow);
+  }
+  .f-gradient-text {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
 }
 
 @keyframes pulseDot {
