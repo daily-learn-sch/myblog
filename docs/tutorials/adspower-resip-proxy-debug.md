@@ -1,3 +1,17 @@
+---
+title: "AdsPower 住宅出口 IP 变 ---：句柄耗尽、系统代理叠层与验收标准"
+shortTitle: "AdsPower 住宅出口 IP 变 ---：排障与验收"
+description: "深度复盘 AdsPower 住宅出口代理检测变 --- 的真实根因：中转进程文件句柄耗尽、假阳性、系统代理内存态叠层冲突，以及直连 18081 的完整验收标准。"
+date: 2026-11-02
+updated: 2026-11-02
+category: "网络与代理基建"
+series: "Claude 稳定专线体系"
+seriesOrder: 3
+tags: ["AdsPower", "住宅IP", "排障", "Linux"]
+difficulty: "深度排障"
+featured: false
+---
+
 # AdsPower 住宅出口 IP 变 `---`：句柄耗尽、系统代理叠层与验收标准
 
 > 适用场景：AdsPower 环境（文中叫 `resip-dallas`）本来应走本机 `127.0.0.1:18081` 住宅链，结果页面转圈、代理检测显示 `---`，或 Google 打不开。底层链路按 [从零把 Claude 接到美国静态住宅 IP](./residential-proxy-vps-relay.md) 已经搭过，这篇只讲 **2026-11-01 这一夜怎么一步步排、哪里判错、最后怎么改成直连 18081**。

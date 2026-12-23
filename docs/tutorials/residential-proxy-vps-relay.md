@@ -1,8 +1,15 @@
 ---
-title: 从零把 Claude 接到美国静态住宅 IP
-description: 用已经在跑的 GCP 与 Tailscale 做中转，把 RESIP 美国静态住宅代理接到本机 18081，让 AdsPower 和桌面 Claude 的最终出口变成 Grande（AS7459，Dallas）。
-outline: [2, 3]
-pageClass: resip-relay
+title: "从零把 Claude 接到美国静态住宅 IP"
+shortTitle: "从零把 Claude 接到美国静态住宅 IP"
+description: "用已经在跑的 GCP 与 Tailscale 做中转，把 RESIP 美国静态住宅代理接到本机 18081，让 AdsPower 和桌面 Claude 的最终出口变成 Grande（AS7459，Dallas）。"
+date: 2026-10-25
+updated: 2026-11-02
+category: "Claude & AI 实战"
+series: "Claude 稳定专线体系"
+seriesOrder: 2
+tags: ["Claude", "住宅IP", "Tailscale", "GCP", "AdsPower"]
+difficulty: "旗舰蓝图"
+featured: true
 ---
 
 # 从零把 Claude 接到美国静态住宅 IP
@@ -946,59 +953,3 @@ IPv6 是否恢复是另一件事。TUN 仍然不管 IPv6 时，把 IPv6 开回�
 ---
 
 *更新于 2026-10-26。2026-10-25 的版本里桌面仍走 `18080`；这一版按当天的改动，把桌面 Claude 和守护脚本接到 `18081`，并补上 AdsPower 的启动顺序、新号注册和加购端口。地址仍只用 `<VPS的Tailscale IP>`、`<VPS公网IP>`、`<住宅出口IP>`。搬瓦工价格来自 2026-10-25 的官网目录，GCP 从零购买的月费来自 2026-10-24 的公开目录价，都不是本次账单。*
-
-<style>
-.resip-relay .vp-doc h2 {
-  margin-top: 2.75rem;
-  padding-bottom: 0.35rem;
-  border-bottom: 1px solid var(--vp-c-divider);
-}
-.resip-relay .vp-doc h3 {
-  margin-top: 1.65rem;
-}
-.resip-relay .vp-doc .custom-block {
-  border-radius: 14px;
-  box-shadow: 0 10px 30px color-mix(in srgb, var(--vp-c-text-1) 5%, transparent);
-  margin: 1.15rem 0;
-}
-.resip-relay .vp-doc .custom-block.details {
-  padding: 0.15rem 0.2rem;
-}
-.resip-relay .vp-doc table {
-  display: block;
-  width: 100%;
-  overflow-x: auto;
-  font-size: 0.92rem;
-  line-height: 1.55;
-}
-.resip-relay .vp-doc th,
-.resip-relay .vp-doc td {
-  word-break: break-word;
-  vertical-align: top;
-}
-.resip-relay .vp-doc .mermaid {
-  margin: 1.1rem 0 1.35rem;
-  padding: 0.85rem 0.55rem;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 16px;
-  background: var(--vp-c-bg-soft);
-  overflow-x: auto;
-}
-.resip-relay .vp-doc .mermaid svg {
-  max-width: 100%;
-  height: auto;
-}
-@media (max-width: 768px) {
-  .resip-relay .vp-doc table {
-    font-size: 0.84rem;
-  }
-  .resip-relay .vp-doc th,
-  .resip-relay .vp-doc td {
-    padding: 0.4rem 0.45rem;
-  }
-  .resip-relay .vp-doc .mermaid {
-    padding: 0.45rem 0.2rem;
-    border-radius: 12px;
-  }
-}
-</style>

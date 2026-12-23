@@ -1,3 +1,17 @@
+---
+title: "Claude 多账号切换且不丢会话（Claude Desktop / Claude Code，Mac / Windows）"
+shortTitle: "Claude 多账号切换且不丢会话"
+description: "拆解 Claude 会话正文与侧边栏索引的存储机制，彻底解决多账号/网关切换后会话消失与 Git worktree 分支冲突问题，附中英文 AI Skill 下载。"
+date: 2026-10-22
+updated: 2026-11-18
+category: "Claude & AI 实战"
+series: "Claude 稳定专线体系"
+seriesOrder: 6
+tags: ["Claude", "Git", "Worktree", "Skill"]
+difficulty: "高频技巧"
+featured: false
+---
+
 # Claude 多账号切换且不丢会话（Claude Desktop / Claude Code，Mac / Windows）
 
 > 适用场景：一个 Claude 账号额度快用完，想切到第二个账号接着干活，而且不想丢掉之前的会话。

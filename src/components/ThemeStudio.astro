@@ -1,0 +1,84 @@
+---
+---
+
+<div
+  id="theme-studio-popover"
+  class="hidden fixed top-16 right-3 sm:right-6 z-50 w-72 p-4 f-card shadow-2xl space-y-4"
+  style="background: var(--surface-solid);"
+  role="dialog"
+  aria-label="主题与配色工坊"
+>
+  <div class="flex items-center justify-between">
+    <div class="text-xs font-bold" style="color: var(--ink);">主题与配色工坊</div>
+    <button
+      type="button"
+      id="theme-studio-close"
+      class="text-xs px-2 py-0.5 rounded-lg f-surface-2 cursor-pointer"
+      style="color: var(--muted);"
+    >
+      ✕
+    </button>
+  </div>
+
+  <div class="space-y-1.5">
+    <div class="text-xs" style="color: var(--subtle);">明暗模式</div>
+    <div class="grid grid-cols-2 gap-1.5 text-xs">
+      <button type="button" data-set-mode="dark" class="py-1.5 rounded-xl f-surface-2 font-medium cursor-pointer transition">
+        🌙 深邃暗夜
+      </button>
+      <button type="button" data-set-mode="light" class="py-1.5 rounded-xl f-surface-2 font-medium cursor-pointer transition">
+        ☀️ 清爽浅色
+      </button>
+    </div>
+  </div>
+
+  <div class="space-y-1.5">
+    <div class="text-xs" style="color: var(--subtle);">视觉皮肤（本地记忆）</div>
+    <div class="space-y-1.5 text-xs">
+      <button type="button" data-set-skin="spotlight" class="w-full text-left px-3 py-2 rounded-xl f-surface-2 cursor-pointer flex items-center justify-between transition">
+        <div>
+          <div class="font-semibold" style="color: var(--ink);">星云微光 · Spotlight</div>
+          <div style="color: var(--subtle);">旗舰工程质感 · 光标聚光边框</div>
+        </div>
+        <span style="color: var(--accent);">✦</span>
+      </button>
+      <button type="button" data-set-skin="aurora" class="w-full text-left px-3 py-2 rounded-xl f-surface-2 cursor-pointer flex items-center justify-between transition">
+        <div>
+          <div class="font-semibold" style="color: var(--ink);">极光玻璃 · Aurora Pro</div>
+          <div style="color: var(--subtle);">柔光渐变 · 光学磨砂毛玻璃</div>
+        </div>
+        <span style="color: var(--accent);">◈</span>
+      </button>
+      <button type="button" data-set-skin="editorial" class="w-full text-left px-3 py-2 rounded-xl f-surface-2 cursor-pointer flex items-center justify-between transition">
+        <div>
+          <div class="font-semibold" style="color: var(--ink);">刊物纸墨 · Editorial</div>
+          <div style="color: var(--subtle);">暖纸低噪 · 专注长文沉浸阅读</div>
+        </div>
+        <span style="color: var(--accent);">¶</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="space-y-1.5">
+    <div class="flex items-center justify-between text-xs">
+      <span style="color: var(--subtle);">主色色相</span>
+      <span id="theme-hue-val" class="font-mono font-semibold" style="color: var(--accent);">224°</span>
+    </div>
+    <input
+      id="theme-hue-slider"
+      type="range"
+      min="0"
+      max="360"
+      value="224"
+      class="w-full cursor-pointer"
+      style="accent-color: var(--accent);"
+      aria-label="主色色相滑块"
+    />
+    <div class="grid grid-cols-4 gap-1 pt-0.5 text-xs">
+      <button type="button" data-preset-hue="224" class="py-1 rounded-lg f-surface-2 cursor-pointer" style="color: var(--muted);">深空蓝</button>
+      <button type="button" data-preset-hue="276" class="py-1 rounded-lg f-surface-2 cursor-pointer" style="color: var(--muted);">极光紫</button>
+      <button type="button" data-preset-hue="162" class="py-1 rounded-lg f-surface-2 cursor-pointer" style="color: var(--muted);">量子绿</button>
+      <button type="button" data-preset-hue="26" class="py-1 rounded-lg f-surface-2 cursor-pointer" style="color: var(--muted);">琥珀橙</button>
+    </div>
+  </div>
+</div>

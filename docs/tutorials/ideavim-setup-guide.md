@@ -1,3 +1,17 @@
+---
+title: "IdeaVim 配置与快速上手：一次换电脑引出的配置体检"
+shortTitle: "IdeaVim 配置与快速上手"
+description: "从换机后 IdeaVim 快捷键失灵出发，全面体检 .ideavimrc 常见无效配置，给出整理后的完整配置与 Java 开发者高频肌肉记忆上手路径。"
+date: 2026-10-14
+updated: 2026-10-14
+category: "本地 AI 与效率"
+series: "本地 AI 与开发提效"
+seriesOrder: 2
+tags: ["IdeaVim", "IntelliJ", "Java", "效率工具"]
+difficulty: "效率配置"
+featured: false
+---
+
 # IdeaVim 配置与快速上手：一次换电脑引出的配置体检
 
 > 写于 2026-10-14。环境：Windows 11 + IntelliJ IDEA 2026.2 + IdeaVim。

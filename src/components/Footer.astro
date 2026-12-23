@@ -1,0 +1,29 @@
+---
+import { SITE } from '../site.config';
+---
+
+<footer class="mt-16 border-t px-4 sm:px-6 py-8 text-xs focus-hide" style="border-color: var(--line); color: var(--subtle);">
+  <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div class="flex items-center gap-2">
+      <span class="w-5 h-5 rounded-md f-gradient-btn inline-flex items-center justify-center text-xs font-bold">海</span>
+      <span>© 2026 {SITE.title} · Built with Astro</span>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-center gap-4">
+      <a href="/" class="no-underline hover:underline" style="color: var(--muted);">首页</a>
+      <a href="/tutorials/" class="no-underline hover:underline" style="color: var(--muted);">实战教程</a>
+      <a href="/about" class="no-underline hover:underline" style="color: var(--muted);">关于我</a>
+      <a href="/rss.xml" class="no-underline hover:underline" style="color: var(--muted);">RSS</a>
+      <a href="/sitemap-index.xml" class="no-underline hover:underline" style="color: var(--muted);">站点地图</a>
+      <a
+        href={SITE.author.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="no-underline hover:underline"
+        style="color: var(--muted);"
+      >
+        GitHub ↗
+      </a>
+    </div>
+  </div>
+</footer>

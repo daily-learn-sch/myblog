@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../site.config';
+import { getAllTutorials, formatCharsWan } from '../utils/tutorials';
+
+const tutorials = await getAllTutorials();
+---
+
+<BaseLayout
+  title="关于我"
+  description="关于小海：Java 开发者，专注 AI 工程化、代理网络基建、本地大模型与独立站自动化实战。"
+  canonicalPath="/about"
+>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-6 pb-12 space-y-6">
+    <section class="f-card p-6 sm:p-9 space-y-5">
+      <div class="flex flex-wrap items-center gap-4">
+        <div class="w-14 h-14 rounded-2xl f-gradient-btn flex items-center justify-center text-xl font-extrabold shrink-0">
+          海
+        </div>
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">关于小海</h1>
+          <p class="text-xs sm:text-sm mt-0.5" style="color: var(--muted);">{SITE.author.role}</p>
+        </div>
+      </div>
+
+      <p class="text-sm sm:text-base leading-relaxed" style="color: var(--ink);">
+        Java 开发者，base 中国，持续探索海外远程工作、独立产品与被动内容资产。这个博客记录我在真实工程与日常折腾中的完整实战经验：VPN 与住宅代理网络基建、Claude 稳定连接方案、Mac 本地大模型、云服务自动化脚本与英语学习工具搭建。
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+        <div class="p-4 rounded-xl f-surface-2 space-y-1">
+          <div class="text-xs font-semibold" style="color: var(--accent);">写作原则 01</div>
+          <div class="text-sm font-bold">一次讲透，不挤牙膏</div>
+          <p class="text-xs leading-relaxed" style="color: var(--muted);">
+            单篇覆盖心智模型、实操配置、排障根因与验收标准，让有同样问题的人一次看明白。
+          </p>
+        </div>
+        <div class="p-4 rounded-xl f-surface-2 space-y-1">
+          <div class="text-xs font-semibold" style="color: var(--accent);">写作原则 02</div>
+          <div class="text-sm font-bold">亲自跑通，拒绝云测评</div>
+          <p class="text-xs leading-relaxed" style="color: var(--muted);">
+            全站 {tutorials.length} 篇（约 {formatCharsWan(tutorials)} 万字）全部来自亲手部署验收，真实踩过的坑原样保留。
+          </p>
+        </div>
+        <div class="p-4 rounded-xl f-surface-2 space-y-1">
+          <div class="text-xs font-semibold" style="color: var(--accent);">写作原则 03</div>
+          <div class="text-sm font-bold">长期维护，旧链不失效</div>
+          <p class="text-xs leading-relaxed" style="color: var(--muted);">
+            严守 URL 永不破坏原则，持续回补现网踩坑修订，让每一篇教程成为可复查的工程资产。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="f-card p-6 sm:p-8 space-y-4">
+      <h2 class="text-lg font-bold">公开作品与联系</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs sm:text-sm">
+        {SITE.publicProjects.map((proj) => (
+          <a
+            href={proj.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="p-4 rounded-xl f-surface-2 no-underline hover:opacity-90 transition space-y-1.5"
+            style="color: var(--ink);"
+          >
+            <div class="flex items-center justify-between">
+              <span class="font-bold">{proj.name}</span>
+              <span class="px-2 py-0.5 rounded-full f-pill text-xs">{proj.status}</span>
+            </div>
+            <p class="text-xs leading-relaxed" style="color: var(--muted);">{proj.desc}</p>
+            <div class="text-xs font-mono" style="color: var(--accent);">{proj.domain} ↗</div>
+          </a>
+        ))}
+
+        <a
+          href={SITE.author.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="p-4 rounded-xl f-surface-2 no-underline hover:opacity-90 transition space-y-1.5"
+          style="color: var(--ink);"
+        >
+          <div class="flex items-center justify-between">
+            <span class="font-bold">GitHub · {SITE.author.handle}</span>
+            <span class="text-xs" style="color: var(--subtle);">开源仓库</span>
+          </div>
+          <p class="text-xs leading-relaxed" style="color: var(--muted);">
+            查看本博客源码、提交文章勘误或关注最新独立项目动态。
+          </p>
+          <div class="text-xs font-mono" style="color: var(--accent);">github.com/{SITE.author.handle} ↗</div>
+        </a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

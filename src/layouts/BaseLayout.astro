@@ -1,0 +1,324 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { SITE } from '../site.config';
+import { getAllTutorials, formatDate } from '../utils/tutorials';
+import Navbar from '../components/Navbar.astro';
+import ThemeStudio from '../components/ThemeStudio.astro';
+import CommandPalette from '../components/CommandPalette.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  articleMeta?: {
+    publishedTime: string;
+    modifiedTime: string;
+    tags: string[];
+    section: string;
+    shortTitle: string;
+    slug: string;
+  };
+}
+
+const {
+  title,
+  description = SITE.description,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  articleMeta,
+} = Astro.props;
+
+const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
+const normalizedPath = canonicalPath.endsWith('.html')
+  ? canonicalPath.slice(0, -5)
+  : canonicalPath;
+const canonicalUrl = new URL(normalizedPath || '/', SITE.url).toString();
+
+const allTutorials = await getAllTutorials();
+const searchIndex = allTutorials.map((t) => ({
+  slug: t.slug,
+  url: t.url,
+  title: t.title,
+  shortTitle: t.shortTitle,
+  description: t.description,
+  category: t.category,
+  series: t.series,
+  tags: t.tags,
+  date: formatDate(t.date),
+  readMin: t.readMin,
+}));
+
+const jsonLd = articleMeta
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: title,
+      description,
+      url: canonicalUrl,
+      datePublished: articleMeta.publishedTime,
+      dateModified: articleMeta.modifiedTime,
+      inLanguage: SITE.lang,
+      author: {
+        '@type': 'Person',
+        name: SITE.author.name,
+        url: SITE.url,
+      },
+      publisher: {
+        '@type': 'Person',
+        name: SITE.author.name,
+      },
+      keywords: articleMeta.tags.join(', '),
+      articleSection: articleMeta.section,
+    }
+  : {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: SITE.title,
+      description: SITE.description,
+      url: SITE.url,
+      inLanguage: SITE.lang,
+    };
+---
+
+<!doctype html>
+<html lang={SITE.lang} data-skin="spotlight" data-mode="dark" data-focus="false">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    {articleMeta && (
+      <>
+        <meta property="article:published_time" content={articleMeta.publishedTime} />
+        <meta property="article:modified_time" content={articleMeta.modifiedTime} />
+        <meta property="article:section" content={articleMeta.section} />
+        {articleMeta.tags.map((tag) => <meta property="article:tag" content={tag} />)}
+      </>
+    )}
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <!-- JSON-LD -->
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    <!-- Zero-flash Theme & Typography Boot -->
+    <script is:inline>
+      (function () {
+        function applySavedTheme() {
+          try {
+            var skin = localStorage.getItem('xhx_skin') || 'spotlight';
+            var mode = localStorage.getItem('xhx_mode') || (skin === 'spotlight' ? 'dark' : 'light');
+            var hue = localStorage.getItem('xhx_hue') || (skin === 'aurora' ? '276' : skin === 'editorial' ? '26' : '224');
+            var size = localStorage.getItem('xhx_prose_size') || '15.5';
+            var font = localStorage.getItem('xhx_prose_font') || 'sans';
+            var root = document.documentElement;
+            root.dataset.skin = skin;
+            root.dataset.mode = mode;
+            root.style.setProperty('--h', hue);
+            root.style.setProperty('--prose-size', size + 'px');
+            root.style.setProperty(
+              '--prose-font',
+              font === 'serif'
+                ? '"Songti SC", "Kaiti SC", "STKaiti", Georgia, serif'
+                : '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Segoe UI", sans-serif'
+            );
+          } catch (e) {}
+        }
+        applySavedTheme();
+        document.addEventListener('astro:after-swap', applySavedTheme);
+      })();
+    </script>
+
+    <!-- Site Monitor Analytics Beacon -->
+    <script defer src={SITE.analytics.scriptSrc} data-site={SITE.analytics.siteId}></script>
+
+    <ClientRouter />
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <Navbar
+      currentPath={normalizedPath}
+      articleTitle={articleMeta?.shortTitle}
+    />
+    <ThemeStudio />
+    <CommandPalette searchIndex={searchIndex} />
+
+    <main class="flex-1 w-full">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <!-- Global Lightweight Interactive Shell (Spotlight Hover + Theme Studio + Command Palette + Dynamic Island) -->
+    <script is:inline>
+      (function () {
+        function initShell() {
+          // 1. Cursor-tracked Specular Spotlight on interactive cards
+          document.querySelectorAll('.f-card-interactive').forEach(function (card) {
+            if (card.dataset.spotBound) return;
+            card.dataset.spotBound = '1';
+            card.addEventListener('mousemove', function (e) {
+              var r = card.getBoundingClientRect();
+              card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+              card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+            });
+          });
+
+          // 2. Theme Studio Popover
+          var pop = document.getElementById('theme-studio-popover');
+          var trigger = document.getElementById('btn-theme-studio');
+          var closeBtn = document.getElementById('theme-studio-close');
+          var hueSlider = document.getElementById('theme-hue-slider');
+          var hueReadout = document.getElementById('theme-hue-val');
+
+          function syncThemeUI() {
+            var root = document.documentElement;
+            var skin = root.dataset.skin || 'spotlight';
+            var mode = root.dataset.mode || 'dark';
+            var hue = root.style.getPropertyValue('--h').trim() || '224';
+            if (hueSlider) hueSlider.value = hue;
+            if (hueReadout) hueReadout.textContent = hue + '°';
+
+            document.querySelectorAll('[data-set-mode]').forEach(function (btn) {
+              var active = btn.getAttribute('data-set-mode') === mode;
+              btn.style.borderColor = active ? 'var(--accent)' : 'var(--line)';
+              btn.style.background = active ? 'var(--accent-soft)' : 'var(--surface-2)';
+              btn.style.color = active ? 'var(--accent)' : 'var(--ink)';
+            });
+            document.querySelectorAll('[data-set-skin]').forEach(function (btn) {
+              var active = btn.getAttribute('data-set-skin') === skin;
+              btn.style.borderColor = active ? 'var(--accent)' : 'var(--line)';
+              btn.style.background = active ? 'var(--accent-soft)' : 'var(--surface-2)';
+            });
+          }
+
+          window.__xhxSetTheme = function (opts) {
+            var root = document.documentElement;
+            if (opts.skin) {
+              root.dataset.skin = opts.skin;
+              try { localStorage.setItem('xhx_skin', opts.skin); } catch (e) {}
+            }
+            if (opts.mode) {
+              root.dataset.mode = opts.mode;
+              try { localStorage.setItem('xhx_mode', opts.mode); } catch (e) {}
+            }
+            if (opts.hue != null) {
+              root.style.setProperty('--h', String(opts.hue));
+              try { localStorage.setItem('xhx_hue', String(opts.hue)); } catch (e) {}
+            }
+            syncThemeUI();
+            window.dispatchEvent(new CustomEvent('xhx:themechange', { detail: { mode: root.dataset.mode, skin: root.dataset.skin } }));
+          };
+
+          syncThemeUI();
+
+          if (trigger && pop && !trigger.dataset.bound) {
+            trigger.dataset.bound = '1';
+            trigger.addEventListener('click', function (e) {
+              e.stopPropagation();
+              pop.classList.toggle('hidden');
+              syncThemeUI();
+            });
+          }
+          if (closeBtn && pop && !closeBtn.dataset.bound) {
+            closeBtn.dataset.bound = '1';
+            closeBtn.addEventListener('click', function () {
+              pop.classList.add('hidden');
+            });
+          }
+          document.querySelectorAll('[data-set-mode]').forEach(function (btn) {
+            if (btn.dataset.bound) return;
+            btn.dataset.bound = '1';
+            btn.addEventListener('click', function () {
+              window.__xhxSetTheme({ mode: btn.getAttribute('data-set-mode') });
+            });
+          });
+          document.querySelectorAll('[data-set-skin]').forEach(function (btn) {
+            if (btn.dataset.bound) return;
+            btn.dataset.bound = '1';
+            btn.addEventListener('click', function () {
+              var s = btn.getAttribute('data-set-skin');
+              var defaults = {
+                spotlight: { skin: 'spotlight', mode: 'dark', hue: 224 },
+                aurora: { skin: 'aurora', mode: 'light', hue: 276 },
+                editorial: { skin: 'editorial', mode: 'light', hue: 26 },
+              };
+              window.__xhxSetTheme(defaults[s] || { skin: s });
+            });
+          });
+          document.querySelectorAll('[data-preset-hue]').forEach(function (btn) {
+            if (btn.dataset.bound) return;
+            btn.dataset.bound = '1';
+            btn.addEventListener('click', function () {
+              window.__xhxSetTheme({ hue: Number(btn.getAttribute('data-preset-hue')) });
+            });
+          });
+          if (hueSlider && !hueSlider.dataset.bound) {
+            hueSlider.dataset.bound = '1';
+            hueSlider.addEventListener('input', function (e) {
+              window.__xhxSetTheme({ hue: Number(e.target.value) });
+            });
+          }
+
+          // Mobile menu drawer toggle
+          var mobBtn = document.getElementById('btn-mobile-menu');
+          var mobMenu = document.getElementById('mobile-nav-drawer');
+          if (mobBtn && mobMenu && !mobBtn.dataset.bound) {
+            mobBtn.dataset.bound = '1';
+            mobBtn.addEventListener('click', function () {
+              mobMenu.classList.toggle('hidden');
+            });
+          }
+
+          // Sync read-status badges on cards across homepage & archive
+          try {
+            var readList = JSON.parse(localStorage.getItem('xhx_read_slugs') || '[]');
+            var readSet = new Set(Array.isArray(readList) ? readList : []);
+            document.querySelectorAll('[data-read-badge]').forEach(function (el) {
+              var slug = el.getAttribute('data-read-badge');
+              el.classList.toggle('hidden', !readSet.has(slug));
+            });
+            document.querySelectorAll('[data-read-count]').forEach(function (el) {
+              el.textContent = String(readSet.size);
+            });
+            document.querySelectorAll('[data-read-bar]').forEach(function (el) {
+              var total = Number(el.getAttribute('data-read-total') || '11');
+              el.style.width = Math.min(100, Math.round((readSet.size / Math.max(1, total)) * 100)) + '%';
+            });
+          } catch (e) {}
+        }
+
+        // Global outside-click closer for Theme Studio
+        if (!window.__xhxGlobalClickBound) {
+          window.__xhxGlobalClickBound = true;
+          document.addEventListener('click', function (e) {
+            var pop = document.getElementById('theme-studio-popover');
+            var trigger = document.getElementById('btn-theme-studio');
+            if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target) && (!trigger || !trigger.contains(e.target))) {
+              pop.classList.add('hidden');
+            }
+          });
+        }
+
+        initShell();
+        document.addEventListener('astro:page-load', initShell);
+      })();
+    </script>
+  </body>
+</html>

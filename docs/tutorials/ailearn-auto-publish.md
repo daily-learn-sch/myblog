@@ -1,3 +1,17 @@
+---
+title: "个人网站全自动发布实战：GitHub Actions 不用写，定时任务 + R2 就够了"
+shortTitle: "个人网站全自动发布：GitHub + R2"
+description: "拆解个人英语精听站的每日自动化流水线：定时任务生成内容、MP3 托管 Cloudflare R2、JSON 经 GitHub API 自动推送部署，零人工干预。"
+date: 2026-10-12
+updated: 2026-10-12
+category: "全栈与自动化"
+series: "独立站全栈基建"
+seriesOrder: 2
+tags: ["Cloudflare R2", "自动化", "GitHub Pages"]
+difficulty: "无人值守"
+featured: false
+---
+
 # 个人网站全自动发布实战：GitHub Actions 不用写，定时任务 + R2 就够了
 
 > 背景：我有个 GitHub Pages 上的英语精听训练网站，每天早上要更新一篇听力材料（含 MP3 音频）。之前每天手动下载音频、复制文件、改代码、git push，烦不胜烦。于是花了一上午搭了一套全自动流水线：每天早上定时生成材料，自动发布到网站，全程零手动。

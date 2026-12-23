@@ -1,3 +1,17 @@
+---
+title: "VPN / 代理工具科普：Tailscale、WireGuard、V2Ray、Clash、EasyConnect、Shadowsocks"
+shortTitle: "VPN / 代理工具科普：六个工具一次讲清"
+description: "从网络层级与三大核心问题出发，用真实场景案例与两幅动画原理图，一次讲透 Tailscale、WireGuard、V2Ray、Clash、EasyConnect 与 Shadowsocks 的定位差异。"
+date: 2026-10-18
+updated: 2026-10-21
+category: "网络与代理基建"
+series: "本地 AI 与开发提效"
+seriesOrder: 3
+tags: ["VPN", "Tailscale", "WireGuard", "Clash", "V2Ray"]
+difficulty: "体系科普"
+featured: false
+---
+
 # VPN / 代理工具科普：Tailscale、WireGuard、V2Ray、Clash、EasyConnect、Shadowsocks
 
 > 写于 2026-10-18，2026-10-18 晚扩写为透彻版。

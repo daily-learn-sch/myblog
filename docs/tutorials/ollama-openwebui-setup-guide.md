@@ -1,3 +1,17 @@
+---
+title: "Apple Silicon Mac 本地大模型搭建指南（Ollama + Open WebUI）"
+shortTitle: "Mac 本地大模型搭建（Ollama + Open WebUI）"
+description: "基于 Mac mini M4 / 24GB 实装并按现网踩坑重写原理章：从心智模型、安装拉模型、Open WebUI 路由到自启动与自测，适用于所有 ≥16GB 的 Apple Silicon Mac。"
+date: 2026-10-18
+updated: 2026-10-24
+category: "本地 AI 与效率"
+series: "本地 AI 与开发提效"
+seriesOrder: 1
+tags: ["Ollama", "Open WebUI", "Mac", "本地LLM"]
+difficulty: "全栈手册"
+featured: true
+---
+
 # Apple Silicon Mac 本地大模型搭建指南（Ollama + Open WebUI）
 
 > 基于 2026-10-18 在 **Mac mini M4 / 24GB**（用户：小海兄）上的真实安装，并于 **2026-10-24** 按现网踩坑重写原理章。  

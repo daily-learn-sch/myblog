@@ -1,0 +1,9 @@
+node_modules/
+.astro/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+dist/
+.DS_Store
+.env
+.env.*
+*.log

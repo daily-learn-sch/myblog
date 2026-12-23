@@ -1,0 +1,803 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../site.config';
+import { getAllTutorials, formatDate } from '../../utils/tutorials';
+
+export async function getStaticPaths() {
+  const tutorials = await getAllTutorials();
+  return tutorials.map((tutorial, idx) => ({
+    params: { slug: tutorial.slug },
+    props: {
+      tutorial,
+      allTutorials: tutorials,
+      prevTutorial: tutorials[idx - 1] ?? null,
+      nextTutorial: tutorials[idx + 1] ?? null,
+    },
+  }));
+}
+
+const { tutorial, allTutorials, prevTutorial, nextTutorial } = Astro.props;
+const { Content, headings } = await render(tutorial.entry);
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const seriesPosts = allTutorials
+  .filter((t) => t.series === tutorial.series)
+  .sort((a, b) => a.seriesOrder - b.seriesOrder);
+const giscusEnabled = Boolean(SITE.giscus.categoryId);
+---
+
+<BaseLayout
+  title={tutorial.title}
+  description={tutorial.description}
+  canonicalPath={tutorial.url}
+  ogType="article"
+  articleMeta={{
+    publishedTime: tutorial.date.toISOString(),
+    modifiedTime: tutorial.updated.toISOString(),
+    tags: tutorial.tags,
+    section: tutorial.category,
+    shortTitle: tutorial.shortTitle,
+    slug: tutorial.slug,
+  }}
+>
+  <div class="article-shell max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-12 transition-all duration-300">
+    <!-- Top Breadcrumb + Reader Ergonomics Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-5 text-xs">
+      <nav class="flex flex-wrap items-center gap-1.5" style="color: var(--subtle);" aria-label="面包屑导航">
+        <a href="/" class="no-underline hover:underline" style="color: var(--subtle);">首页</a>
+        <span>/</span>
+        <a href="/tutorials/" class="no-underline hover:underline" style="color: var(--subtle);">实战教程</a>
+        <span>/</span>
+        <span style="color: var(--accent);">{tutorial.category}</span>
+      </nav>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <div class="f-card px-1.5 py-1 flex items-center gap-1" style="border-radius: 999px;">
+          <button type="button" data-prose-delta="-1" class="px-2 py-0.5 rounded-full f-surface-2 cursor-pointer" title="缩小字号">A-</button>
+          <span id="prose-size-readout" class="px-1 font-mono" style="color: var(--muted);">15.5px</span>
+          <button type="button" data-prose-delta="1" class="px-2 py-0.5 rounded-full f-surface-2 cursor-pointer" title="放大字号">A+</button>
+        </div>
+        <button
+          type="button"
+          id="btn-toggle-font"
+          class="f-card px-2.5 py-1.5 cursor-pointer font-medium"
+          style="border-radius: 999px; color: var(--muted);"
+        >
+          字形: 现代黑体
+        </button>
+        <button
+          type="button"
+          data-toggle-focus
+          id="btn-focus-top"
+          class="f-card px-3 py-1.5 cursor-pointer font-semibold"
+          style="border-radius: 999px; color: var(--ink);"
+        >
+          专注阅读
+        </button>
+      </div>
+    </div>
+
+    <!-- Main 2-Col Reader Layout -->
+    <div class="article-grid grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <article
+        class="lg:col-span-9 f-card p-5 sm:p-8 lg:p-10 min-w-0 space-y-6"
+        data-pagefind-body
+        data-article-slug={tutorial.slug}
+      >
+        <!-- Article Header -->
+        <header class="space-y-4 pb-6 border-b" style="border-color: var(--line);">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs" data-pagefind-ignore>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full f-pill font-semibold">
+                {tutorial.series}{seriesPosts.length > 1 ? ` · 第 ${tutorial.seriesOrder} 篇` : ''}
+              </span>
+              <span class="px-2 py-0.5 rounded-md f-surface-2" style="color: var(--muted);">
+                {tutorial.difficulty}
+              </span>
+              {tutorial.mermaidCount > 0 && (
+                <span class="px-2 py-0.5 rounded-md f-surface-2 font-mono" style="color: var(--accent);">
+                  ◇ {tutorial.mermaidCount} 张架构图
+                </span>
+              )}
+            </div>
+
+            <button
+              type="button"
+              id="btn-mark-read"
+              class="px-3 py-1 rounded-full f-surface-2 cursor-pointer font-medium transition"
+              style="color: var(--muted);"
+            >
+              ○ 标记为已读
+            </button>
+          </div>
+
+          <h1 class="text-2xl sm:text-3xl font-extrabold leading-snug tracking-tight" data-pagefind-meta="title">
+            {tutorial.title}
+          </h1>
+
+          <p class="text-sm sm:text-base leading-relaxed" style="color: var(--muted);">
+            {tutorial.description}
+          </p>
+
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs pt-1" style="color: var(--subtle);" data-pagefind-ignore>
+            <span>发布 <strong style="color: var(--ink);">{formatDate(tutorial.date)}</strong></span>
+            {formatDate(tutorial.updated) !== formatDate(tutorial.date) && (
+              <span>更新 <strong style="color: var(--ink);">{formatDate(tutorial.updated)}</strong></span>
+            )}
+            <span>约 {(tutorial.chars / 1000).toFixed(1)}k 字 · 预计 {tutorial.readMin} 分钟</span>
+            <div class="flex flex-wrap gap-1.5">
+              {tutorial.tags.map((tag) => (
+                <span class="px-2 py-0.5 rounded-md f-surface-2" style="color: var(--muted);">#{tag}</span>
+              ))}
+            </div>
+          </div>
+        </header>
+
+        <!-- Auto-detected Interactive Parameter Playbook Bar (shown only if article code blocks have <placeholders>) -->
+        <section
+          id="param-playbook-bar"
+          class="hidden rounded-2xl p-4 space-y-3"
+          style="background: var(--accent-soft); border: 1px solid var(--accent-border);"
+          data-pagefind-ignore
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs" data-pagefind-ignore>
+            <div class="font-bold flex items-center gap-1.5" style="color: var(--accent);">
+              <span>⚡ 交互式参数演练</span>
+              <span class="font-normal" style="color: var(--ink);">填入你的真实参数，全文代码块实时替换，复制即跑</span>
+            </div>
+            <button
+              type="button"
+              id="param-playbook-reset"
+              class="px-2.5 py-0.5 rounded-lg f-surface-2 cursor-pointer"
+              style="color: var(--muted);"
+            >
+              重置占位符
+            </button>
+          </div>
+          <div id="param-playbook-inputs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs"></div>
+        </section>
+
+        <!-- Rendered Markdown Prose -->
+        <div id="article-prose" class="prose-article">
+          <Content />
+        </div>
+
+        <!-- Same-Series Roadmap -->
+        {seriesPosts.length > 1 && (
+          <section class="p-4 sm:p-5 rounded-2xl f-surface-2 space-y-3 mt-8" data-pagefind-ignore>
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold">同专题进阶路线 · {tutorial.series}</span>
+              <span class="font-mono" style="color: var(--accent);">共 {seriesPosts.length} 篇</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              {seriesPosts.map((p) => (
+                <a
+                  href={p.url}
+                  class={`p-3 rounded-xl no-underline transition flex items-center justify-between gap-2 ${
+                    p.slug === tutorial.slug ? 'f-pill font-semibold' : 'f-card hover:opacity-90'
+                  }`}
+                  style={p.slug === tutorial.slug ? '' : 'color: var(--ink);'}
+                >
+                  <span class="truncate">{p.seriesOrder}. {p.shortTitle}</span>
+                  <span class="shrink-0 font-mono" style="color: var(--accent);">
+                    {p.slug === tutorial.slug ? '当前' : '→'}
+                  </span>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <!-- Share + Prev / Next Navigation -->
+        <div class="pt-6 border-t space-y-4" style="border-color: var(--line);" data-pagefind-ignore>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs" data-pagefind-ignore>
+            <button
+              type="button"
+              id="btn-copy-link"
+              class="px-3.5 py-1.5 rounded-full f-pill font-medium cursor-pointer"
+            >
+              复制本文链接
+            </button>
+            <a
+              href={`${SITE.author.repo}/blob/main/docs/tutorials/${tutorial.slug}.md`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="no-underline hover:underline"
+              style="color: var(--subtle);"
+            >
+              在 GitHub 查看源码 / 勘误 ↗
+            </a>
+          </div>
+
+          <nav class="grid grid-cols-1 sm:grid-cols-2 gap-3" aria-label="上下篇导航">
+            {prevTutorial ? (
+              <a
+                href={prevTutorial.url}
+                class="f-surface-2 p-3.5 rounded-xl no-underline hover:opacity-85 transition"
+                style="color: var(--ink);"
+              >
+                <div class="text-xs" style="color: var(--subtle);">← 上一篇</div>
+                <div class="text-xs sm:text-sm font-semibold mt-1 truncate">{prevTutorial.shortTitle}</div>
+              </a>
+            ) : <div />}
+
+            {nextTutorial ? (
+              <a
+                href={nextTutorial.url}
+                class="f-surface-2 p-3.5 rounded-xl text-right no-underline hover:opacity-85 transition"
+                style="color: var(--ink);"
+              >
+                <div class="text-xs" style="color: var(--subtle);">下一篇 →</div>
+                <div class="text-xs sm:text-sm font-semibold mt-1 truncate">{nextTutorial.shortTitle}</div>
+              </a>
+            ) : <div />}
+          </nav>
+        </div>
+
+        <!-- Comments / Feedback Section -->
+        <section id="article-comments" class="pt-6 border-t space-y-3" style="border-color: var(--line);" data-pagefind-ignore>
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">读者交流与勘误反馈</h2>
+            <span class="text-xs" style="color: var(--subtle);">
+              {giscusEnabled ? 'Giscus · GitHub Discussions' : 'GitHub Issues / Discussions'}
+            </span>
+          </div>
+
+          {giscusEnabled ? (
+            <div
+              id="giscus-mount"
+              data-repo={SITE.giscus.repo}
+              data-repo-id={SITE.giscus.repoId}
+              data-category={SITE.giscus.category}
+              data-category-id={SITE.giscus.categoryId}
+            />
+          ) : (
+            <div class="p-4 rounded-2xl f-surface-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div class="space-y-1">
+                <div class="font-semibold" style="color: var(--ink);">跑通遇到坑，或有更优参数方案？</div>
+                <div style="color: var(--muted);">
+                  欢迎直接在 GitHub 仓库提 Issue 交流或指正细节，我会持续把验证过的反馈合入正文。（后续开启仓库 Discussions 并填入 Giscus ID 即可自动切换为页内评论框）
+                </div>
+              </div>
+              <a
+                href={`${SITE.author.repo}/issues/new?title=${encodeURIComponent(`反馈：${tutorial.shortTitle}`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-4 py-2 rounded-xl f-gradient-btn font-semibold no-underline shrink-0 text-center"
+              >
+                前往交流 ↗
+              </a>
+            </div>
+          )}
+        </section>
+      </article>
+
+      <!-- Right Sticky TOC + Reading Progress + Series Mastery -->
+      <aside class="focus-hide hidden lg:block lg:col-span-3 lg:sticky lg:top-20 space-y-4">
+        {tocHeadings.length > 0 && (
+          <div class="f-card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--subtle);">文章目录</span>
+              <div class="flex items-center gap-1.5 text-xs font-mono" style="color: var(--accent);">
+                <svg class="w-5 h-5 -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
+                  <circle cx="18" cy="18" r="16" fill="none" stroke="currentColor" stroke-opacity="0.18" stroke-width="3.5" />
+                  <circle
+                    id="toc-progress-ring"
+                    cx="18"
+                    cy="18"
+                    r="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3.5"
+                    stroke-dasharray="100.5"
+                    stroke-dashoffset="100.5"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                <span id="toc-progress-pct">0%</span>
+              </div>
+            </div>
+
+            <nav aria-label="文章目录" class="max-h-[56vh] overflow-y-auto pr-1">
+              <ul class="space-y-1.5 text-xs border-l pl-3" style="border-color: var(--line);">
+                {tocHeadings.map((h) => (
+                  <li class={h.depth === 3 ? 'pl-2.5' : ''}>
+                    <a
+                      href={`#${h.slug}`}
+                      data-toc-link={h.slug}
+                      class="block py-0.5 no-underline transition hover:opacity-100 leading-snug"
+                      style="color: var(--muted);"
+                    >
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </div>
+        )}
+
+        <div class="f-card p-4 space-y-2.5 text-xs">
+          <div class="font-bold" style="color: var(--subtle);">全站实战通关进度</div>
+          <div class="w-full h-2 rounded-full overflow-hidden f-surface-2">
+            <div
+              data-read-bar
+              data-read-total={allTutorials.length}
+              class="h-full rounded-full f-gradient-btn transition-all"
+              style="width: 0%;"
+            ></div>
+          </div>
+          <div class="flex justify-between" style="color: var(--muted);">
+            <span>已完成 <strong data-read-count>0</strong> / {allTutorials.length} 篇</span>
+            <a href="/tutorials/" class="no-underline hover:underline" style="color: var(--accent);">全部 →</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Mobile Floating TOC Trigger & Drawer -->
+  {tocHeadings.length > 0 && (
+    <div class="lg:hidden fixed bottom-5 right-4 z-30 flex flex-col items-end gap-2">
+      <div id="mobile-toc-drawer" class="hidden f-card p-4 w-72 max-h-[55vh] overflow-y-auto shadow-2xl" style="background: var(--surface-solid);">
+        <div class="flex items-center justify-between mb-2 text-xs font-bold">
+          <span>文章目录</span>
+          <button type="button" id="mobile-toc-close" class="px-2 py-0.5 rounded f-surface-2 cursor-pointer">✕</button>
+        </div>
+        <ul class="space-y-1.5 text-xs border-l pl-3" style="border-color: var(--line);">
+          {tocHeadings.map((h) => (
+            <li class={h.depth === 3 ? 'pl-2.5' : ''}>
+              <a href={`#${h.slug}`} data-mobile-toc-link class="block py-0.5 no-underline" style="color: var(--muted);">
+                {h.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          id="btn-mobile-top"
+          class="f-card w-10 h-10 rounded-full flex items-center justify-center text-xs shadow-lg cursor-pointer"
+          style="background: var(--surface-solid); color: var(--ink);"
+          aria-label="回到顶部"
+        >
+          ↑
+        </button>
+        <button
+          type="button"
+          id="btn-mobile-toc"
+          class="f-gradient-btn px-3.5 py-2.5 rounded-full text-xs font-semibold shadow-lg cursor-pointer"
+        >
+          目录
+        </button>
+      </div>
+    </div>
+  )}
+
+  <!-- Fullscreen Zoomable Mermaid SVG Lightbox -->
+  <div
+    id="mermaid-lightbox"
+    class="hidden fixed inset-0 z-50 items-center justify-center p-3 sm:p-6"
+    style="background: rgba(4, 7, 14, 0.84); backdrop-filter: blur(10px);"
+    role="dialog"
+    aria-modal="true"
+    aria-label="架构图全屏精览"
+  >
+    <div class="f-card w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden" style="background: var(--surface-solid);">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b text-xs" style="border-color: var(--line);">
+        <span class="font-bold">◇ 架构拓扑全屏精览</span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="lb-zoom-out" class="px-2.5 py-1 rounded-lg f-surface-2 cursor-pointer">-</button>
+          <span id="lb-zoom-val" class="font-mono w-12 text-center" style="color: var(--muted);">100%</span>
+          <button type="button" id="lb-zoom-in" class="px-2.5 py-1 rounded-lg f-surface-2 cursor-pointer">+</button>
+          <button type="button" id="lb-zoom-reset" class="px-2.5 py-1 rounded-lg f-surface-2 cursor-pointer">重置</button>
+          <button type="button" id="lb-close" class="px-3 py-1 rounded-lg f-pill font-semibold cursor-pointer">关闭 ESC</button>
+        </div>
+      </div>
+      <div class="flex-1 overflow-auto p-6 mermaid-svg-wrap" style="cursor: default;">
+        <div id="mermaid-lightbox-canvas" class="transition-transform origin-top-left inline-block"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Reader Engine (Dynamic Island + Code Copy + Auto Parameter Playbook + Lightbox + Read Progress) -->
+  <script is:inline>
+    (function () {
+      var HTML_TAG_BLACKLIST = new Set([
+        'a','p','br','hr','div','span','pre','code','svg','path','rect','g','text','defs','marker',
+        'table','thead','tbody','tr','td','th','ul','ol','li','h1','h2','h3','h4','h5','h6',
+        'strong','em','b','i','u','s','img','input','button','form','label','select','option',
+        'html','head','body','meta','link','script','style','details','summary','aside','section',
+        'article','main','nav','header','footer','figure','figcaption','blockquote','kbd','mark'
+      ]);
+
+      function initArticleReader() {
+        var article = document.querySelector('article[data-article-slug]');
+        var prose = document.getElementById('article-prose');
+        if (!article || !prose) return;
+        var slug = article.getAttribute('data-article-slug');
+
+        // 1. Reader Typography Controls (Font Size / Font Family / Zen Focus)
+        var sizeReadout = document.getElementById('prose-size-readout');
+        var fontBtn = document.getElementById('btn-toggle-font');
+        var focusTopBtn = document.getElementById('btn-focus-top');
+
+        function syncTypographyUI() {
+          var sz = parseFloat(localStorage.getItem('xhx_prose_size') || '15.5');
+          var font = localStorage.getItem('xhx_prose_font') || 'sans';
+          var focus = document.documentElement.dataset.focus === 'true';
+          if (sizeReadout) sizeReadout.textContent = sz + 'px';
+          if (fontBtn) fontBtn.textContent = font === 'serif' ? '字形: 温润刊物' : '字形: 现代黑体';
+          if (focusTopBtn) {
+            focusTopBtn.textContent = focus ? '✦ 退出专注' : '专注阅读';
+            focusTopBtn.classList.toggle('f-gradient-btn', focus);
+            focusTopBtn.style.color = focus ? '#ffffff' : 'var(--ink)';
+          }
+        }
+        syncTypographyUI();
+
+        document.querySelectorAll('[data-prose-delta]').forEach(function (btn) {
+          if (btn.dataset.bound) return;
+          btn.dataset.bound = '1';
+          btn.addEventListener('click', function () {
+            var cur = parseFloat(localStorage.getItem('xhx_prose_size') || '15.5');
+            var next = Math.min(20, Math.max(13, cur + Number(btn.getAttribute('data-prose-delta'))));
+            localStorage.setItem('xhx_prose_size', String(next));
+            document.documentElement.style.setProperty('--prose-size', next + 'px');
+            syncTypographyUI();
+          });
+        });
+
+        if (fontBtn && !fontBtn.dataset.bound) {
+          fontBtn.dataset.bound = '1';
+          fontBtn.addEventListener('click', function () {
+            var next = (localStorage.getItem('xhx_prose_font') || 'sans') === 'sans' ? 'serif' : 'sans';
+            localStorage.setItem('xhx_prose_font', next);
+            document.documentElement.style.setProperty(
+              '--prose-font',
+              next === 'serif'
+                ? '"Songti SC", "Kaiti SC", "STKaiti", Georgia, serif'
+                : '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Segoe UI", sans-serif'
+            );
+            syncTypographyUI();
+          });
+        }
+
+        document.querySelectorAll('[data-toggle-focus]').forEach(function (btn) {
+          if (btn.dataset.focusBound) return;
+          btn.dataset.focusBound = '1';
+          btn.addEventListener('click', function () {
+            var next = document.documentElement.dataset.focus !== 'true';
+            document.documentElement.dataset.focus = String(next);
+            syncTypographyUI();
+          });
+        });
+
+        // 2. Mark as Read Toggle (persisted in localStorage)
+        var markBtn = document.getElementById('btn-mark-read');
+        function getReadSet() {
+          try {
+            return new Set(JSON.parse(localStorage.getItem('xhx_read_slugs') || '[]'));
+          } catch (e) {
+            return new Set();
+          }
+        }
+        function syncReadUI() {
+          var set = getReadSet();
+          var done = set.has(slug);
+          if (markBtn) {
+            markBtn.textContent = done ? '✓ 已标记学完' : '○ 标记为已读';
+            markBtn.classList.toggle('f-gradient-btn', done);
+            markBtn.classList.toggle('f-surface-2', !done);
+            markBtn.style.color = done ? '#ffffff' : 'var(--muted)';
+          }
+          document.querySelectorAll('[data-read-count]').forEach(function (el) {
+            el.textContent = String(set.size);
+          });
+          document.querySelectorAll('[data-read-bar]').forEach(function (el) {
+            var total = Number(el.getAttribute('data-read-total') || '11');
+            el.style.width = Math.min(100, Math.round((set.size / Math.max(1, total)) * 100)) + '%';
+          });
+        }
+        syncReadUI();
+        if (markBtn && !markBtn.dataset.bound) {
+          markBtn.dataset.bound = '1';
+          markBtn.addEventListener('click', function () {
+            var set = getReadSet();
+            if (set.has(slug)) set.delete(slug);
+            else set.add(slug);
+            try { localStorage.setItem('xhx_read_slugs', JSON.stringify(Array.from(set))); } catch (e) {}
+            syncReadUI();
+          });
+        }
+
+        // 3. Copy Article URL Button
+        var copyLinkBtn = document.getElementById('btn-copy-link');
+        if (copyLinkBtn && !copyLinkBtn.dataset.bound) {
+          copyLinkBtn.dataset.bound = '1';
+          copyLinkBtn.addEventListener('click', function () {
+            navigator.clipboard && navigator.clipboard.writeText(window.location.href).then(function () {
+              copyLinkBtn.textContent = '✓ 已复制链接';
+              setTimeout(function () { copyLinkBtn.textContent = '复制本文链接'; }, 1600);
+            });
+          });
+        }
+
+        // 4. Enhance Code Blocks (Header + Copy + Auto Placeholder Variable Playbook)
+        var detectedPlaceholders = [];
+        var placeholderSeen = new Set();
+        var placeholderRegex = /<([A-Za-z0-9_\u4e00-\u9fff][A-Za-z0-9_\-\u4e00-\u9fff ]{1,22})>/g;
+
+        prose.querySelectorAll('pre').forEach(function (pre) {
+          if (pre.parentElement && pre.parentElement.classList.contains('code-wrapper')) return;
+          var lang = pre.getAttribute('data-language') || 'text';
+          var wrapper = document.createElement('div');
+          wrapper.className = 'code-wrapper';
+          var header = document.createElement('div');
+          header.className = 'code-header';
+          header.innerHTML =
+            '<span class="font-mono uppercase">' + lang + '</span>' +
+            '<button type="button" class="code-copy-btn">复制</button>';
+
+          pre.parentNode.insertBefore(wrapper, pre);
+          wrapper.appendChild(header);
+          wrapper.appendChild(pre);
+
+          // Scan text nodes for <占位符> engineering placeholders
+          var codeEl = pre.querySelector('code') || pre;
+          var walker = document.createTreeWalker(codeEl, NodeFilter.SHOW_TEXT);
+          var textNodes = [];
+          var tn;
+          while ((tn = walker.nextNode())) {
+            if (tn.nodeValue && tn.nodeValue.includes('<') && tn.nodeValue.includes('>')) {
+              textNodes.push(tn);
+            }
+          }
+          textNodes.forEach(function (node) {
+            var val = node.nodeValue;
+            placeholderRegex.lastIndex = 0;
+            var match;
+            var parts = [];
+            var last = 0;
+            while ((match = placeholderRegex.exec(val)) !== null) {
+              var inner = match[1].trim();
+              var full = match[0];
+              if (HTML_TAG_BLACKLIST.has(inner.toLowerCase()) || /^\d+$/.test(inner)) continue;
+              // Require either CJK chars or uppercase/underscore/IP-like token to avoid false positives
+              var looksLikeVar = /[\u4e00-\u9fff]/.test(inner) || /^[A-Z][A-Z0-9_\-]{2,}$/.test(inner) || /IP|PORT|HOST|TOKEN|KEY|USER|PASS|DOMAIN/i.test(inner);
+              if (!looksLikeVar) continue;
+
+              if (match.index > last) parts.push(document.createTextNode(val.slice(last, match.index)));
+              var span = document.createElement('span');
+              span.className = 'var-token';
+              span.dataset.varKey = full;
+              span.textContent = full;
+              parts.push(span);
+              if (!placeholderSeen.has(full)) {
+                placeholderSeen.add(full);
+                detectedPlaceholders.push(full);
+              }
+              last = match.index + full.length;
+            }
+            if (parts.length) {
+              if (last < val.length) parts.push(document.createTextNode(val.slice(last)));
+              var frag = document.createDocumentFragment();
+              parts.forEach(function (p) { frag.appendChild(p); });
+              node.parentNode.replaceChild(frag, node);
+            }
+          });
+
+          var copyBtn = header.querySelector('.code-copy-btn');
+          copyBtn.addEventListener('click', function () {
+            var text = codeEl.innerText;
+            navigator.clipboard && navigator.clipboard.writeText(text).then(function () {
+              copyBtn.textContent = '✓ 已复制';
+              setTimeout(function () { copyBtn.textContent = '复制'; }, 1500);
+            });
+          });
+        });
+
+        // Mount Parameter Playbook Bar if placeholders were detected
+        var pbBar = document.getElementById('param-playbook-bar');
+        var pbInputs = document.getElementById('param-playbook-inputs');
+        var pbReset = document.getElementById('param-playbook-reset');
+        if (pbBar && pbInputs && detectedPlaceholders.length > 0) {
+          pbBar.classList.remove('hidden');
+          pbInputs.innerHTML = '';
+          detectedPlaceholders.slice(0, 6).forEach(function (key) {
+            var labelText = key.slice(1, -1);
+            var wrap = document.createElement('label');
+            wrap.className = 'flex flex-col gap-1 px-3 py-2 rounded-xl f-surface-2';
+            var span = document.createElement('span');
+            span.className = 'font-medium text-xs truncate';
+            span.style.color = 'var(--muted)';
+            span.textContent = labelText;
+            span.title = key;
+            var inp = document.createElement('input');
+            inp.type = 'text';
+            inp.placeholder = '替换为你的 ' + labelText;
+            inp.dataset.forVar = key;
+            inp.className = 'w-full bg-transparent outline-none font-mono text-xs';
+            inp.style.color = 'var(--ink)';
+            inp.addEventListener('input', function () {
+              var v = inp.value.trim();
+              prose.querySelectorAll('.var-token').forEach(function (tok) {
+                if (tok.dataset.varKey === key) {
+                  tok.textContent = v || key;
+                  tok.classList.toggle('var-filled', Boolean(v));
+                }
+              });
+            });
+            wrap.appendChild(span);
+            wrap.appendChild(inp);
+            pbInputs.appendChild(wrap);
+          });
+
+          if (pbReset && !pbReset.dataset.bound) {
+            pbReset.dataset.bound = '1';
+            pbReset.addEventListener('click', function () {
+              pbInputs.querySelectorAll('input[data-for-var]').forEach(function (inp) {
+                inp.value = '';
+                inp.dispatchEvent(new Event('input'));
+              });
+            });
+          }
+        }
+
+        // 5. Fullscreen Zoomable Mermaid SVG Lightbox
+        var lb = document.getElementById('mermaid-lightbox');
+        var lbCanvas = document.getElementById('mermaid-lightbox-canvas');
+        var lbZoomVal = document.getElementById('lb-zoom-val');
+        var lbScale = 1;
+        function applyZoom() {
+          if (lbCanvas) lbCanvas.style.transform = 'scale(' + lbScale.toFixed(2) + ')';
+          if (lbZoomVal) lbZoomVal.textContent = Math.round(lbScale * 100) + '%';
+        }
+        prose.querySelectorAll('[data-mermaid-expand]').forEach(function (trigger) {
+          if (trigger.dataset.lbBound) return;
+          trigger.dataset.lbBound = '1';
+          trigger.addEventListener('click', function () {
+            var fig = trigger.closest('.mermaid-figure');
+            var svg = fig && fig.querySelector('svg');
+            if (!svg || !lb || !lbCanvas) return;
+            lbCanvas.innerHTML = '';
+            var clone = svg.cloneNode(true);
+            clone.style.maxWidth = '100%';
+            clone.style.height = 'auto';
+            lbCanvas.appendChild(clone);
+            lbScale = 1;
+            applyZoom();
+            lb.classList.remove('hidden');
+            lb.classList.add('flex');
+          });
+        });
+        if (lb && !lb.dataset.bound) {
+          lb.dataset.bound = '1';
+          lb.addEventListener('click', function (e) {
+            if (e.target === lb) { lb.classList.add('hidden'); lb.classList.remove('flex'); }
+          });
+          document.getElementById('lb-close').addEventListener('click', function () {
+            lb.classList.add('hidden'); lb.classList.remove('flex');
+          });
+          document.getElementById('lb-zoom-in').addEventListener('click', function () {
+            lbScale = Math.min(2.6, lbScale + 0.2); applyZoom();
+          });
+          document.getElementById('lb-zoom-out').addEventListener('click', function () {
+            lbScale = Math.max(0.5, lbScale - 0.2); applyZoom();
+          });
+          document.getElementById('lb-zoom-reset').addEventListener('click', function () {
+            lbScale = 1; applyZoom();
+          });
+        }
+
+        // 6. Scroll Progress Ring + Dynamic Island Morph + Active TOC Highlight
+        var navDefault = document.getElementById('nav-default-links');
+        var navIsland = document.getElementById('nav-reading-island');
+        var backTopIsland = document.getElementById('island-back-top');
+        if (backTopIsland && !backTopIsland.dataset.bound) {
+          backTopIsland.dataset.bound = '1';
+          backTopIsland.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+        }
+
+        var tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
+        var headingEls = tocLinks.map(function (a) {
+          return document.getElementById(a.getAttribute('data-toc-link'));
+        }).filter(Boolean);
+
+        function onScroll() {
+          if (!document.querySelector('article[data-article-slug]')) return;
+          var doc = document.documentElement;
+          var maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+          var pct = Math.min(100, Math.max(0, Math.round((window.scrollY / maxScroll) * 100)));
+          var dashOffset = (100.5 - (100.5 * pct / 100)).toFixed(1);
+
+          var r1 = document.getElementById('toc-progress-ring');
+          var p1 = document.getElementById('toc-progress-pct');
+          var r2 = document.getElementById('island-progress-ring');
+          var p2 = document.getElementById('island-progress-pct');
+          if (r1 && p1) { r1.setAttribute('stroke-dashoffset', dashOffset); p1.textContent = pct + '%'; }
+          if (r2 && p2) { r2.setAttribute('stroke-dashoffset', dashOffset); p2.textContent = pct + '%'; }
+
+          var morphed = window.scrollY > 200;
+          if (navDefault && navIsland) {
+            navDefault.classList.toggle('hidden', morphed);
+            navIsland.classList.toggle('hidden', !morphed);
+            navIsland.classList.toggle('flex', morphed);
+          }
+
+          // Active heading highlight
+          var currentId = headingEls[0] ? headingEls[0].id : '';
+          for (var i = 0; i < headingEls.length; i++) {
+            if (headingEls[i].getBoundingClientRect().top <= 130) {
+              currentId = headingEls[i].id;
+            }
+          }
+          tocLinks.forEach(function (link) {
+            var active = link.getAttribute('data-toc-link') === currentId;
+            link.style.color = active ? 'var(--accent)' : 'var(--muted)';
+            link.style.fontWeight = active ? '700' : '400';
+          });
+        }
+
+        if (window.__xhxScrollHandler) {
+          window.removeEventListener('scroll', window.__xhxScrollHandler);
+        }
+        window.__xhxScrollHandler = onScroll;
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+
+        // Mobile TOC Controls
+        var mobTocBtn = document.getElementById('btn-mobile-toc');
+        var mobTocDrawer = document.getElementById('mobile-toc-drawer');
+        var mobTocClose = document.getElementById('mobile-toc-close');
+        var mobTopBtn = document.getElementById('btn-mobile-top');
+        if (mobTocBtn && mobTocDrawer && !mobTocBtn.dataset.bound) {
+          mobTocBtn.dataset.bound = '1';
+          mobTocBtn.addEventListener('click', function () { mobTocDrawer.classList.toggle('hidden'); });
+        }
+        if (mobTocClose && mobTocDrawer && !mobTocClose.dataset.bound) {
+          mobTocClose.dataset.bound = '1';
+          mobTocClose.addEventListener('click', function () { mobTocDrawer.classList.add('hidden'); });
+        }
+        document.querySelectorAll('[data-mobile-toc-link]').forEach(function (l) {
+          l.addEventListener('click', function () { mobTocDrawer && mobTocDrawer.classList.add('hidden'); });
+        });
+        if (mobTopBtn && !mobTopBtn.dataset.bound) {
+          mobTopBtn.dataset.bound = '1';
+          mobTopBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+        }
+
+        // 7. Lazy-load Giscus if configured
+        var giscusMount = document.getElementById('giscus-mount');
+        if (giscusMount && !giscusMount.dataset.loaded && giscusMount.dataset.categoryId) {
+          giscusMount.dataset.loaded = '1';
+          var observer = new IntersectionObserver(function (entries) {
+            if (!entries.some(function (e) { return e.isIntersecting; })) return;
+            observer.disconnect();
+            var s = document.createElement('script');
+            s.src = 'https://giscus.app/client.js';
+            s.async = true;
+            s.crossOrigin = 'anonymous';
+            s.setAttribute('data-repo', giscusMount.dataset.repo);
+            s.setAttribute('data-repo-id', giscusMount.dataset.repoId);
+            s.setAttribute('data-category', giscusMount.dataset.category);
+            s.setAttribute('data-category-id', giscusMount.dataset.categoryId);
+            s.setAttribute('data-mapping', 'pathname');
+            s.setAttribute('data-strict', '0');
+            s.setAttribute('data-reactions-enabled', '1');
+            s.setAttribute('data-emit-metadata', '0');
+            s.setAttribute('data-input-position', 'top');
+            s.setAttribute('data-theme', document.documentElement.dataset.mode === 'light' ? 'light' : 'dark_dimmed');
+            s.setAttribute('data-lang', 'zh-CN');
+            giscusMount.appendChild(s);
+          }, { rootMargin: '240px' });
+          observer.observe(giscusMount);
+        }
+      }
+
+      initArticleReader();
+      document.addEventListener('astro:page-load', initArticleReader);
+    })();
+  </script>
+</BaseLayout>

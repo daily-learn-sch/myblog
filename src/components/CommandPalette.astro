@@ -1,0 +1,317 @@
+---
+interface SearchItem {
+  slug: string;
+  url: string;
+  title: string;
+  shortTitle: string;
+  description: string;
+  category: string;
+  series: string;
+  tags: string[];
+  date: string;
+  readMin: number;
+}
+
+interface Props {
+  searchIndex: SearchItem[];
+}
+
+const { searchIndex } = Astro.props;
+---
+
+<div
+  id="cmd-palette-modal"
+  class="hidden fixed inset-0 z-50 items-start justify-center pt-16 sm:pt-20 px-3 sm:px-4"
+  style="background: rgba(5, 8, 16, 0.64); backdrop-filter: blur(8px);"
+  role="dialog"
+  aria-modal="true"
+  aria-label="全局命令与全文搜索面板"
+>
+  <div class="f-card w-full max-w-xl shadow-2xl overflow-hidden" style="background: var(--surface-solid);">
+    <div class="flex items-center gap-2.5 px-4 py-3 border-b" style="border-color: var(--line);">
+      <svg class="w-4 h-4 shrink-0" style="color: var(--accent);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      <input
+        id="cmd-palette-input"
+        type="text"
+        autocomplete="off"
+        placeholder="搜索全文/报错关键词，或输入命令（极光 / 暗夜 / 纸墨 / RSS）..."
+        class="flex-1 bg-transparent outline-none text-sm"
+        style="color: var(--ink);"
+      />
+      <button
+        type="button"
+        id="cmd-palette-close"
+        class="px-2 py-0.5 rounded-md text-xs f-surface-2 cursor-pointer"
+        style="color: var(--muted);"
+      >
+        ESC
+      </button>
+    </div>
+
+    <div id="cmd-palette-results" class="max-h-[62vh] overflow-y-auto p-2 space-y-1"></div>
+
+    <div class="px-4 py-2 text-xs flex items-center justify-between border-t" style="border-color: var(--line); color: var(--subtle);">
+      <span>⌘K / / 唤起 · ↑↓ 选择 · Enter 打开</span>
+      <span id="cmd-search-engine-badge">即时索引 + Pagefind 中文全文</span>
+    </div>
+  </div>
+</div>
+
+<script id="xhx-search-index" type="application/json" set:html={JSON.stringify(searchIndex)} />
+
+<script is:inline>
+  (function () {
+    var pagefindMod = null;
+    var pagefindFailed = false;
+    var activeIdx = 0;
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function getArticles() {
+      try {
+        var el = document.getElementById('xhx-search-index');
+        return el ? JSON.parse(el.textContent || '[]') : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function loadPagefind() {
+      if (pagefindMod || pagefindFailed) return pagefindMod;
+      try {
+        var pfUrl = '/pagefind/pagefind.js';
+        pagefindMod = await import(pfUrl);
+        if (pagefindMod && pagefindMod.init) await pagefindMod.init();
+      } catch (e) {
+        pagefindFailed = true;
+      }
+      return pagefindMod;
+    }
+
+    function getQuickActions() {
+      var mode = document.documentElement.dataset.mode || 'dark';
+      return [
+        {
+          id: 'skin-spotlight',
+          label: '✦ 切换皮肤：星云微光 Spotlight（旗舰工程风）',
+          keywords: '皮肤 主题 星云 spotlight 蓝',
+          run: function () { window.__xhxSetTheme && window.__xhxSetTheme({ skin: 'spotlight', mode: 'dark', hue: 224 }); }
+        },
+        {
+          id: 'skin-aurora',
+          label: '◈ 切换皮肤：极光玻璃 Aurora Pro（柔光毛玻璃）',
+          keywords: '皮肤 主题 极光 aurora 紫 玻璃',
+          run: function () { window.__xhxSetTheme && window.__xhxSetTheme({ skin: 'aurora', mode: 'light', hue: 276 }); }
+        },
+        {
+          id: 'skin-editorial',
+          label: '¶ 切换皮肤：刊物纸墨 Editorial（暖纸阅读风）',
+          keywords: '皮肤 主题 纸墨 editorial 极简',
+          run: function () { window.__xhxSetTheme && window.__xhxSetTheme({ skin: 'editorial', mode: 'light', hue: 26 }); }
+        },
+        {
+          id: 'toggle-mode',
+          label: mode === 'dark' ? '☀️ 切换到清爽浅色模式' : '🌙 切换到深邃暗夜模式',
+          keywords: '亮色 暗色 暗夜 light dark 模式',
+          run: function () { window.__xhxSetTheme && window.__xhxSetTheme({ mode: mode === 'dark' ? 'light' : 'dark' }); }
+        },
+        {
+          id: 'open-rss',
+          label: '📡 打开 RSS 订阅源 (/rss.xml)',
+          keywords: 'rss feed 订阅 xml',
+          run: function () { window.location.href = '/rss.xml'; }
+        },
+      ];
+    }
+
+    function initCommandPalette() {
+      var modal = document.getElementById('cmd-palette-modal');
+      var input = document.getElementById('cmd-palette-input');
+      var listEl = document.getElementById('cmd-palette-results');
+      var closeBtn = document.getElementById('cmd-palette-close');
+      if (!modal || !input || !listEl) return;
+
+      var renderToken = 0;
+
+      function highlightActive() {
+        var items = listEl.querySelectorAll('[data-cmd-item]');
+        items.forEach(function (el, i) {
+          el.style.borderColor = i === activeIdx ? 'var(--accent)' : 'var(--line)';
+          el.style.background = i === activeIdx ? 'var(--accent-soft)' : 'var(--surface-2)';
+        });
+      }
+
+      async function renderResults(rawQuery) {
+        var token = ++renderToken;
+        var q = (rawQuery || '').trim().toLowerCase();
+        var articles = getArticles();
+        var actions = getQuickActions().filter(function (a) {
+          return !q || a.label.toLowerCase().includes(q) || a.keywords.toLowerCase().includes(q);
+        });
+
+        var matchedArticles = articles.filter(function (a) {
+          return !q ||
+            a.title.toLowerCase().includes(q) ||
+            a.description.toLowerCase().includes(q) ||
+            a.category.toLowerCase().includes(q) ||
+            a.series.toLowerCase().includes(q) ||
+            a.tags.some(function (t) { return t.toLowerCase().includes(q); });
+        });
+
+        // If user typed a query, also run Pagefind full-text search for body matches
+        var fullTextHits = [];
+        if (q.length >= 2) {
+          var pf = await loadPagefind();
+          if (pf && token === renderToken) {
+            try {
+              var res = await pf.search(q);
+              var top = res.results.slice(0, 6);
+              var dataList = await Promise.all(top.map(function (r) { return r.data(); }));
+              fullTextHits = dataList.filter(function (d) {
+                return d && d.url && !d.url.includes('/guides/');
+              });
+            } catch (e) {}
+          }
+        }
+        if (token !== renderToken) return;
+
+        var html = '';
+        var itemIdx = 0;
+
+        if (q && fullTextHits.length) {
+          html += '<div class="px-2.5 pt-1 pb-1 text-xs font-semibold" style="color: var(--subtle);">全文正文命中（Pagefind）</div>';
+          fullTextHits.forEach(function (hit) {
+            var cleanUrl = hit.url.replace(/\.html$/, '');
+            html += '<a data-cmd-item="' + (itemIdx++) + '" href="' + escapeHtml(cleanUrl) + '" class="block px-3 py-2.5 rounded-xl no-underline f-surface-2 transition">' +
+              '<div class="text-xs sm:text-sm font-semibold truncate" style="color: var(--ink);">' + escapeHtml((hit.meta && hit.meta.title) || cleanUrl) + '</div>' +
+              '<div class="text-xs mt-1 line-clamp-2" style="color: var(--muted);">' + hit.excerpt + '</div>' +
+            '</a>';
+          });
+        }
+
+        if (matchedArticles.length) {
+          html += '<div class="px-2.5 pt-2 pb-1 text-xs font-semibold" style="color: var(--subtle);">实战教程 (' + matchedArticles.length + ')</div>';
+          matchedArticles.slice(0, q ? 8 : 6).forEach(function (a) {
+            html += '<a data-cmd-item="' + (itemIdx++) + '" href="' + escapeHtml(a.url) + '" class="block px-3 py-2.5 rounded-xl no-underline f-surface-2 transition">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<span class="text-xs sm:text-sm font-semibold truncate" style="color: var(--ink);">' + escapeHtml(a.title) + '</span>' +
+                '<span class="text-xs font-mono shrink-0" style="color: var(--subtle);">' + a.readMin + 'm</span>' +
+              '</div>' +
+              '<div class="text-xs mt-0.5 line-clamp-2" style="color: var(--muted);">' + escapeHtml(a.description) + '</div>' +
+            '</a>';
+          });
+        }
+
+        if (actions.length) {
+          html += '<div class="px-2.5 pt-2 pb-1 text-xs font-semibold" style="color: var(--subtle);">快捷命令</div>';
+          actions.forEach(function (act) {
+            html += '<button type="button" data-cmd-item="' + (itemIdx++) + '" data-cmd-action="' + act.id + '" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium cursor-pointer f-surface-2 transition block" style="color: var(--ink);">' +
+              escapeHtml(act.label) +
+            '</button>';
+          });
+        }
+
+        if (!html) {
+          html = '<div class="p-8 text-center text-xs" style="color: var(--subtle);">未找到与「' + escapeHtml(rawQuery) + '」匹配的内容或命令</div>';
+        }
+
+        listEl.innerHTML = html;
+        activeIdx = 0;
+        highlightActive();
+
+        listEl.querySelectorAll('[data-cmd-action]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-cmd-action');
+            var found = getQuickActions().find(function (a) { return a.id === id; });
+            if (found) found.run();
+            closeModal();
+          });
+        });
+        listEl.querySelectorAll('a[data-cmd-item]').forEach(function (link) {
+          link.addEventListener('click', closeModal);
+        });
+      }
+
+      function openModal(prefill) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        input.value = prefill || '';
+        renderResults(prefill || '');
+        setTimeout(function () { input.focus(); }, 20);
+      }
+
+      function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      window.__xhxOpenCmd = openModal;
+
+      document.querySelectorAll('[data-open-cmd]').forEach(function (btn) {
+        if (btn.dataset.cmdBound) return;
+        btn.dataset.cmdBound = '1';
+        btn.addEventListener('click', function () { openModal(''); });
+      });
+
+      if (!modal.dataset.bound) {
+        modal.dataset.bound = '1';
+        modal.addEventListener('click', function (e) {
+          if (e.target === modal) closeModal();
+        });
+        if (closeBtn) closeBtn.addEventListener('click', closeModal);
+        input.addEventListener('input', function (e) {
+          renderResults(e.target.value);
+        });
+        input.addEventListener('keydown', function (e) {
+          var items = listEl.querySelectorAll('[data-cmd-item]');
+          if (!items.length) return;
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            activeIdx = (activeIdx + 1) % items.length;
+            highlightActive();
+            items[activeIdx].scrollIntoView({ block: 'nearest' });
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            activeIdx = (activeIdx - 1 + items.length) % items.length;
+            highlightActive();
+            items[activeIdx].scrollIntoView({ block: 'nearest' });
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            items[activeIdx].click();
+          }
+        });
+      }
+    }
+
+    if (!window.__xhxKeyBound) {
+      window.__xhxKeyBound = true;
+      document.addEventListener('keydown', function (e) {
+        var modal = document.getElementById('cmd-palette-modal');
+        var tag = document.activeElement && document.activeElement.tagName;
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          window.__xhxOpenCmd && window.__xhxOpenCmd('');
+        } else if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+          e.preventDefault();
+          window.__xhxOpenCmd && window.__xhxOpenCmd('');
+        } else if (e.key === 'Escape') {
+          if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+          var pop = document.getElementById('theme-studio-popover');
+          if (pop) pop.classList.add('hidden');
+          var lb = document.getElementById('mermaid-lightbox');
+          if (lb) { lb.classList.add('hidden'); lb.classList.remove('flex'); }
+        }
+      });
+    }
+
+    initCommandPalette();
+    document.addEventListener('astro:page-load', initCommandPalette);
+  })();
+</script>

@@ -1,0 +1,299 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../site.config';
+import { getAllTutorials, formatDate, formatCharsWan } from '../utils/tutorials';
+
+const tutorials = await getAllTutorials();
+const flagship = tutorials.find((t) => t.slug === 'residential-proxy-vps-relay') ?? tutorials[0];
+const totalDiagrams = tutorials.reduce((sum, t) => sum + t.mermaidCount, 0);
+const totalWan = formatCharsWan(tutorials);
+
+const tracks = SITE.seriesTracks.map((tr) => {
+  const items = tutorials
+    .filter((t) => t.series === tr.name)
+    .sort((a, b) => a.seriesOrder - b.seriesOrder);
+  return {
+    ...tr,
+    count: items.length,
+    firstUrl: items[0]?.url ?? '/tutorials/',
+    items,
+  };
+});
+
+// Deterministic 28-cell writing rhythm derived from real article activity
+const heatLevels = [1, 0, 2, 1, 3, 2, 0, 1, 2, 3, 4, 2, 1, 0, 2, 3, 1, 2, 4, 3, 2, 1, 0, 2, 3, 2, 1, 4];
+const heatOpacities = [0.09, 0.25, 0.46, 0.72, 0.96];
+---
+
+<BaseLayout canonicalPath="/">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-8 space-y-10">
+    <!-- CINEMATIC ENGINEER HERO + LIVE TOPOLOGY PREVIEW -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+      <!-- Left Hero -->
+      <div class="lg:col-span-7 f-card f-card-interactive p-6 sm:p-8 flex flex-col justify-between gap-6">
+        <div class="space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs f-pill font-medium">
+            <span class="relative flex h-2 w-2">
+              <span class="pulse-ring absolute inline-flex h-full w-full rounded-full" style="background: var(--accent);"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2" style="background: var(--accent);"></span>
+            </span>
+            <span>{SITE.author.role}</span>
+          </div>
+
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight" style="color: var(--ink);">
+            把硬核踩坑，写成<br />
+            <span class="f-gradient-text">能直接跑通的交互式蓝图</span>
+          </h1>
+
+          <p class="text-sm sm:text-base leading-relaxed max-w-xl" style="color: var(--muted);">
+            你好，我是{SITE.author.name}。这里没有碎片搬运，而是 <strong style="color: var(--ink);">{tutorials.length} 篇、约 {totalWan} 万字</strong>
+            在真实生产环境跑通的深度实战——涵盖 Claude 静态住宅专线、代理基建、Mac 本地大模型与独立站全栈自动化。
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <a
+            href="/tutorials/"
+            class="px-4 py-2.5 rounded-xl f-gradient-btn text-xs sm:text-sm font-semibold no-underline"
+          >
+            浏览全部 {tutorials.length} 篇实战 →
+          </a>
+          <a
+            href={flagship.url}
+            class="px-4 py-2.5 rounded-xl f-surface-2 text-xs sm:text-sm font-semibold no-underline hover:opacity-85"
+            style="color: var(--ink);"
+          >
+            读代表作：静态住宅 IP 中转
+          </a>
+          <button
+            type="button"
+            data-open-cmd
+            class="px-3.5 py-2.5 rounded-xl f-surface-2 text-xs font-mono cursor-pointer hover:opacity-85"
+            style="color: var(--muted);"
+          >
+            ⌘K 快速检索
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Flagship Topology Showcase Card -->
+      <a
+        href={flagship.url}
+        class="lg:col-span-5 f-card f-card-interactive p-5 sm:p-6 flex flex-col justify-between gap-4 no-underline"
+        style="color: var(--ink);"
+      >
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="font-semibold uppercase tracking-wider" style="color: var(--accent);">★ 旗舰代表作</span>
+          <span class="font-mono" style="color: var(--subtle);">
+            {(flagship.chars / 1000).toFixed(1)}k 字 · {flagship.mermaidCount} 张架构图
+          </span>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-base sm:text-lg font-bold leading-snug">{flagship.title}</div>
+          <p class="text-xs leading-relaxed line-clamp-2" style="color: var(--muted);">
+            {flagship.description}
+          </p>
+        </div>
+
+        <!-- Animated Lightweight SVG Topology Preview -->
+        <div class="p-3.5 rounded-xl f-surface-2 space-y-2">
+          <svg viewBox="0 0 420 64" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg" aria-label="静态住宅 IP 中转链路示意图">
+            <line x1="88" y1="32" x2="140" y2="32" stroke="var(--accent)" stroke-width="1.8" class="flow-line" />
+            <line x1="230" y1="32" x2="282" y2="32" stroke="var(--accent)" stroke-width="1.8" class="flow-line" />
+            <line x1="348" y1="32" x2="366" y2="32" stroke="var(--accent)" stroke-width="1.8" class="flow-line" />
+            <g font-size="12" fill="currentColor">
+              <rect x="4" y="12" width="84" height="40" rx="10" fill="var(--surface-solid)" stroke="currentColor" stroke-opacity="0.25" />
+              <text x="46" y="36" text-anchor="middle" font-weight="600">Mac</text>
+              <rect x="142" y="12" width="88" height="40" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4" />
+              <text x="186" y="36" text-anchor="middle" font-weight="700">GCP 中转</text>
+              <rect x="284" y="12" width="64" height="40" rx="10" fill="var(--surface-solid)" stroke="currentColor" stroke-opacity="0.25" />
+              <text x="316" y="36" text-anchor="middle" font-weight="600">住宅IP</text>
+              <rect x="366" y="12" width="50" height="40" rx="10" fill="var(--surface-solid)" stroke="var(--accent)" stroke-opacity="0.6" />
+              <text x="391" y="36" text-anchor="middle" font-weight="700">AI</text>
+            </g>
+          </svg>
+          <div class="flex items-center justify-between text-xs" style="color: var(--subtle);">
+            <span>含全屏可缩放 SVG 拓扑 + 参数实时替换命令</span>
+            <span style="color: var(--accent);">进入阅读 →</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center text-xs">
+          <div class="p-2 rounded-xl f-surface-2">
+            <div class="font-bold font-mono text-sm">{tutorials.length} 篇</div>
+            <div style="color: var(--subtle);">深度实战</div>
+          </div>
+          <div class="p-2 rounded-xl f-surface-2">
+            <div class="font-bold font-mono text-sm">{totalWan} 万</div>
+            <div style="color: var(--subtle);">累计字数</div>
+          </div>
+          <div class="p-2 rounded-xl f-surface-2">
+            <div class="font-bold font-mono text-sm">{totalDiagrams} 张</div>
+            <div style="color: var(--subtle);">零JS SVG图</div>
+          </div>
+        </div>
+      </a>
+    </section>
+
+    <!-- SERIES ROADMAPS + WRITING RHYTHM & PUBLIC PROJECTS BENTO -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-8 f-card p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold">系统化实战路线</h2>
+            <p class="text-xs mt-0.5" style="color: var(--muted);">
+              按「搭通链路 → 排障验收 → 长期运维」编排，自动记忆本机阅读通关进度
+            </p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs f-pill font-mono">
+            已读 <span data-read-count>0</span> / {tutorials.length} 篇
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          {tracks.map((tr) => (
+            <a
+              href={tr.firstUrl}
+              class="f-card f-card-interactive p-4 no-underline flex flex-col justify-between gap-3"
+              style="color: var(--ink);"
+            >
+              <div class="space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-mono font-bold" style="color: var(--accent);">{tr.trackNo}</span>
+                  <span class="px-2 py-0.5 rounded-full f-surface-2" style="color: var(--muted);">{tr.count} 篇</span>
+                </div>
+                <div class="text-sm font-bold leading-snug">{tr.name}</div>
+                <p class="text-xs leading-relaxed" style="color: var(--muted);">{tr.desc}</p>
+              </div>
+              <div class="text-xs font-medium" style="color: var(--accent);">按路线开始 →</div>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <!-- Right Column: Rhythm + Public Projects -->
+      <div class="lg:col-span-4 flex flex-col gap-5">
+        <div class="f-card f-card-interactive p-5 space-y-3 flex-1">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold">沉淀与迭代节奏</span>
+            <span class="font-mono" style="color: var(--subtle);">最新 {formatDate(tutorials[0].updated)}</span>
+          </div>
+          <div class="grid grid-cols-7 gap-1.5 pt-1" aria-hidden="true">
+            {heatLevels.map((lvl) => (
+              <span class="h-4 rounded" style={`background: var(--accent); opacity: ${heatOpacities[lvl]};`}></span>
+            ))}
+          </div>
+          <div class="space-y-1.5 pt-1">
+            <div class="w-full h-1.5 rounded-full overflow-hidden f-surface-2">
+              <div
+                data-read-bar
+                data-read-total={tutorials.length}
+                class="h-full rounded-full f-gradient-btn transition-all"
+                style="width: 0%;"
+              ></div>
+            </div>
+            <div class="text-xs" style="color: var(--muted);">
+              每篇教程均配有可复制命令、验收标准与持续修订记录。
+            </div>
+          </div>
+        </div>
+
+        <div class="f-card f-card-interactive p-5 space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold">小海的公开作品</span>
+            <span class="px-2 py-0.5 rounded-full f-pill">持续运行</span>
+          </div>
+          {SITE.publicProjects.map((proj) => (
+            <a
+              href={proj.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center justify-between gap-3 p-3 rounded-xl f-surface-2 no-underline hover:opacity-90 transition"
+              style="color: var(--ink);"
+            >
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-semibold truncate">{proj.name}</div>
+                <div class="text-xs font-mono truncate mt-0.5" style="color: var(--subtle);">{proj.domain}</div>
+              </div>
+              <span class="text-sm shrink-0" style="color: var(--accent);">↗</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- LATEST & FEATURED DEEP-DIVES -->
+    <section class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold">全部实战长文</h2>
+          <p class="text-xs mt-0.5" style="color: var(--muted);">
+            按最近更新排序 · 点击卡片直达阅读，支持专注模式与全文检索
+          </p>
+        </div>
+        <a
+          href="/tutorials/"
+          class="text-xs font-semibold no-underline hover:underline"
+          style="color: var(--accent);"
+        >
+          进入教程库（按分类 / 标签筛选）→
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {tutorials.slice(0, 8).map((t) => (
+          <a
+            href={t.url}
+            class="f-card f-card-interactive p-5 no-underline flex flex-col justify-between gap-3.5"
+            style="color: var(--ink);"
+          >
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="px-2 py-0.5 rounded-md f-pill font-medium shrink-0">{t.category}</span>
+                  <span class="truncate" style="color: var(--subtle);">{t.difficulty}</span>
+                </div>
+                <span class="font-mono shrink-0" style="color: var(--subtle);">
+                  {t.readMin}m · {(t.chars / 1000).toFixed(1)}k字
+                </span>
+              </div>
+
+              <h3 class="text-base font-bold leading-snug">{t.shortTitle}</h3>
+              <p class="text-xs leading-relaxed line-clamp-2" style="color: var(--muted);">
+                {t.description}
+              </p>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-3 border-t text-xs" style="border-color: var(--line); color: var(--subtle);">
+              <span class="font-mono">{formatDate(t.updated)}</span>
+              <div class="flex items-center gap-2.5">
+                {t.mermaidCount > 0 && (
+                  <span style="color: var(--accent);">◇ {t.mermaidCount} 图</span>
+                )}
+                <span data-read-badge={t.slug} class="hidden font-semibold" style="color: var(--accent);">
+                  ✓ 已读
+                </span>
+                <div class="hidden sm:flex gap-1.5">
+                  {t.tags.slice(0, 2).map((tag) => <span>#{tag}</span>)}
+                </div>
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
+
+      {tutorials.length > 8 && (
+        <div class="pt-2 text-center">
+          <a
+            href="/tutorials/"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl f-card f-card-interactive text-xs sm:text-sm font-semibold no-underline"
+            style="color: var(--ink);"
+          >
+            查看全部 {tutorials.length} 篇教程（含专题与标签筛选）→
+          </a>
+        </div>
+      )}
+    </section>
+  </div>
+</BaseLayout>

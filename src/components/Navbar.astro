@@ -1,0 +1,174 @@
+---
+import { SITE } from '../site.config';
+
+interface Props {
+  currentPath: string;
+  articleTitle?: string;
+}
+
+const { currentPath, articleTitle } = Astro.props;
+const isHome = currentPath === '/' || currentPath === '/index';
+const isTutorials = currentPath.startsWith('/tutorials');
+const isAbout = currentPath === '/about';
+
+const navLinks = [
+  { href: '/', label: '首页', active: isHome },
+  { href: '/tutorials/', label: '实战教程', active: isTutorials },
+  { href: '/about', label: '关于我', active: isAbout },
+];
+---
+
+<header class="sticky top-0 z-40 px-3 sm:px-6 pt-3 pb-2 pointer-events-none">
+  <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+    <!-- Brand Pill -->
+    <a
+      href="/"
+      class="pointer-events-auto f-card px-3 py-2 flex items-center gap-2 no-underline shrink-0"
+      style="border-radius: 999px; color: var(--ink);"
+      aria-label={SITE.title}
+    >
+      <span class="w-6 h-6 rounded-full f-gradient-btn inline-flex items-center justify-center text-xs font-bold shrink-0">海</span>
+      <span class="text-xs sm:text-sm font-bold tracking-tight">{SITE.title}</span>
+    </a>
+
+    <!-- Center Floating Capsule / Dynamic Island (desktop) -->
+    <div
+      id="nav-center-island"
+      class="hidden md:flex pointer-events-auto f-card px-1.5 py-1 items-center gap-1 transition-all duration-300"
+      style="border-radius: 999px;"
+    >
+      <!-- Default Nav State -->
+      <nav id="nav-default-links" class="flex items-center gap-1" aria-label="主导航">
+        {navLinks.map((item) => (
+          <a
+            href={item.href}
+            class={`px-3.5 py-1.5 rounded-full text-xs font-medium no-underline transition ${
+              item.active ? 'f-gradient-btn' : 'hover:opacity-85'
+            }`}
+            style={item.active ? '' : 'color: var(--muted);'}
+          >
+            {item.label}
+          </a>
+        ))}
+        <a
+          href="/rss.xml"
+          class="px-3 py-1.5 rounded-full text-xs font-medium no-underline hover:opacity-85"
+          style="color: var(--subtle);"
+          title="RSS 订阅"
+        >
+          RSS
+        </a>
+      </nav>
+
+      <!-- Morphed Dynamic Island Reading Bar (shown when scrolling inside an article) -->
+      {articleTitle && (
+        <div id="nav-reading-island" class="hidden items-center gap-2.5 px-2.5 py-1 text-xs max-w-md">
+          <svg class="w-4 h-4 -rotate-90 shrink-0" style="color: var(--accent);" viewBox="0 0 36 36" aria-hidden="true">
+            <circle cx="18" cy="18" r="16" fill="none" stroke="currentColor" stroke-opacity="0.2" stroke-width="4" />
+            <circle
+              id="island-progress-ring"
+              cx="18"
+              cy="18"
+              r="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="4"
+              stroke-dasharray="100.5"
+              stroke-dashoffset="100.5"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span class="font-semibold truncate max-w-[210px]" style="color: var(--ink);">{articleTitle}</span>
+          <span id="island-progress-pct" class="font-mono shrink-0" style="color: var(--accent);">0%</span>
+          <button
+            type="button"
+            data-toggle-focus
+            class="px-2.5 py-0.5 rounded-full f-pill cursor-pointer shrink-0 font-medium"
+          >
+            专注
+          </button>
+          <button
+            type="button"
+            id="island-back-top"
+            class="px-2 py-0.5 rounded-full f-surface-2 cursor-pointer shrink-0"
+            style="color: var(--muted);"
+            title="回到顶部"
+          >
+            ↑
+          </button>
+        </div>
+      )}
+    </div>
+
+    <!-- Right Controls Capsule -->
+    <div class="pointer-events-auto flex items-center gap-1.5">
+      <button
+        type="button"
+        data-open-cmd
+        class="f-card px-3 py-2 text-xs flex items-center gap-2 cursor-pointer hover:opacity-90"
+        style="border-radius: 999px; color: var(--muted);"
+        aria-label="打开命令与全文搜索面板"
+      >
+        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <span class="hidden sm:inline">检索 / 命令</span>
+        <kbd class="hidden sm:inline px-1.5 py-0.5 rounded font-mono text-xs f-surface-2">⌘K</kbd>
+      </button>
+
+      <button
+        type="button"
+        id="btn-theme-studio"
+        class="f-card px-3 py-2 text-xs font-medium flex items-center gap-1.5 cursor-pointer hover:opacity-90"
+        style="border-radius: 999px; color: var(--ink);"
+        aria-label="打开主题工坊"
+      >
+        <svg class="w-3.5 h-3.5 shrink-0" style="color: var(--accent);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+          <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+          <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+          <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+          <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+        </svg>
+        <span class="hidden sm:inline">主题</span>
+      </button>
+
+      <button
+        type="button"
+        id="btn-mobile-menu"
+        class="md:hidden f-card p-2 text-xs cursor-pointer"
+        style="border-radius: 999px; color: var(--ink);"
+        aria-label="展开导航菜单"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Dropdown Navigation -->
+  <div id="mobile-nav-drawer" class="hidden md:hidden pointer-events-auto max-w-6xl mx-auto mt-2">
+    <nav class="f-card p-2 flex flex-wrap gap-1.5 text-xs" style="background: var(--surface-solid);">
+      {navLinks.map((item) => (
+        <a
+          href={item.href}
+          class={`px-3 py-2 rounded-xl font-medium no-underline flex-1 text-center ${
+            item.active ? 'f-gradient-btn' : 'f-surface-2'
+          }`}
+          style={item.active ? '' : 'color: var(--ink);'}
+        >
+          {item.label}
+        </a>
+      ))}
+      <a
+        href="/rss.xml"
+        class="px-3 py-2 rounded-xl font-medium no-underline f-surface-2"
+        style="color: var(--muted);"
+      >
+        RSS
+      </a>
+    </nav>
+  </div>
+</header>

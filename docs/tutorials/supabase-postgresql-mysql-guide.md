@@ -1,3 +1,17 @@
+---
+title: "Supabase 与 PostgreSQL 入门指南（MySQL 用户版）"
+shortTitle: "Supabase 与 PostgreSQL 入门（MySQL 用户版）"
+description: "以真实 Supabase 项目与 DBeaver 为例，面向熟悉 MySQL 的后端开发者快速建立 PostgreSQL、Schema、View 与 RLS 思维模型。"
+date: 2026-10-20
+updated: 2026-10-20
+category: "全栈与自动化"
+series: "独立站全栈基建"
+seriesOrder: 1
+tags: ["Supabase", "PostgreSQL", "MySQL", "后端"]
+difficulty: "平滑迁移"
+featured: false
+---
+
 # Supabase 与 PostgreSQL 入门指南（MySQL 用户版）
 
 > 原为 GPT 生成的学习笔记，经人工校对修订。以一个真实的 Supabase 项目 + DBeaver 为例，面向已经会用 MySQL、第一次接触 PostgreSQL 的读者。

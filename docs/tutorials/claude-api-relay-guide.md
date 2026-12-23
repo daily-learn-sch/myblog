@@ -1,3 +1,17 @@
+---
+title: "从 0 到 1，给自己搭一套 Claude API 中转（备用线）"
+shortTitle: "从 0 到 1 搭建 Claude API 中转（备用线）"
+description: "面向 Claude Code CLI 与 API 调用的高可用备用线方案：包含极简 relay.js 完整代码、systemd 托管，以及 Tailscale / Caddy 两种安全暴露方式。"
+date: 2026-10-26
+updated: 2026-10-26
+category: "Claude & AI 实战"
+series: "Claude 稳定专线体系"
+seriesOrder: 4
+tags: ["Claude", "API", "Node.js", "Caddy", "systemd"]
+difficulty: "实战部署"
+featured: true
+---
+
 # 从 0 到 1，给自己搭一套 Claude API 中转（备用线）
 
 > **定位先说清：这是一条备用线，不是主力。** 主力仍是你个人 desktop 的直连方案；这套东西只在“主用出问题、需要立刻切走”时顶上。

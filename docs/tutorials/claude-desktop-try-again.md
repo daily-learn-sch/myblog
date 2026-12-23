@@ -1,3 +1,17 @@
+---
+title: "Claude 桌面版白屏「Can't reach / Try again」：两轮根因、诊断与改法"
+shortTitle: "Claude 桌面版 Try again 两轮根因与改法"
+description: "针对 macOS 上 Claude Desktop 整页白屏 Can't reach / Try again 的两轮完整排查、网络诊断与启动代理参数改法。"
+date: 2026-10-25
+updated: 2026-10-25
+category: "Claude & AI 实战"
+series: "Claude 稳定专线体系"
+seriesOrder: 5
+tags: ["Claude", "macOS", "Electron", "代理排障"]
+difficulty: "深度排障"
+featured: false
+---
+
 # Claude 桌面版白屏「Can't reach / Try again」：两轮根因、诊断与改法
 
 > 适用场景：Mac 上 Claude Desktop 打开后整页白屏，文案是 `Can't reach Claude. Check your connection.`，按钮是 `Try again`。同一条专线代理下，Chrome 里的网页版有时还能开。

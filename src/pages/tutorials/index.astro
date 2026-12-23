@@ -1,0 +1,229 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllTutorials, formatDate, formatCharsWan } from '../../utils/tutorials';
+
+const tutorials = await getAllTutorials();
+const categories = ['全部', 'Claude & AI 实战', '网络与代理基建', '本地 AI 与效率', '全栈与自动化'];
+
+const tagCounts = new Map<string, number>();
+for (const t of tutorials) {
+  for (const tag of t.tags) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  }
+}
+const topTags = [...tagCounts.entries()]
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, 12);
+---
+
+<BaseLayout
+  title="实战教程"
+  description="小海的全部实战技术教程索引：涵盖 Claude 专线与静态住宅 IP、代理网络科普与排障、Mac 本地大模型、Supabase 与全自动发布。"
+  canonicalPath="/tutorials/"
+>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-10 space-y-6">
+    <!-- Header -->
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="space-y-1">
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">实战教程库</h1>
+        <p class="text-xs sm:text-sm" style="color: var(--muted);">
+          共 <strong style="color: var(--ink);">{tutorials.length} 篇</strong> 完整跑通的长文实战（约 {formatCharsWan(tutorials)} 万字）· 由 Frontmatter 自动聚合生成
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <label class="flex items-center gap-1.5 f-card px-3 py-1.5" style="border-radius: 999px;">
+          <span style="color: var(--subtle);">排序</span>
+          <select
+            id="archive-sort"
+            class="bg-transparent outline-none font-medium cursor-pointer"
+            style="color: var(--ink);"
+          >
+            <option value="updated">最近更新</option>
+            <option value="date">最新发布</option>
+            <option value="chars">篇幅最长</option>
+            <option value="series">按专题归类</option>
+          </select>
+        </label>
+        <button
+          type="button"
+          data-open-cmd
+          class="f-card px-3 py-1.5 cursor-pointer font-medium"
+          style="border-radius: 999px; color: var(--muted);"
+        >
+          ⌘K 全文搜索
+        </button>
+      </div>
+    </div>
+
+    <!-- Category Pills -->
+    <div class="flex flex-wrap items-center gap-2" id="archive-cats">
+      {categories.map((cat, idx) => (
+        <button
+          type="button"
+          data-filter-cat={cat}
+          class={`px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition ${
+            idx === 0 ? 'f-gradient-btn' : 'f-card'
+          }`}
+          style={idx === 0 ? '' : 'color: var(--muted);'}
+        >
+          {cat}
+        </button>
+      ))}
+    </div>
+
+    <!-- Hot Tag Chips -->
+    <div class="flex flex-wrap items-center gap-1.5 text-xs" id="archive-tags">
+      <span class="mr-1" style="color: var(--subtle);">标签速筛：</span>
+      <button
+        type="button"
+        data-filter-tag=""
+        class="px-2.5 py-1 rounded-lg f-pill font-medium cursor-pointer"
+      >
+        全部标签
+      </button>
+      {topTags.map(([tag, cnt]) => (
+        <button
+          type="button"
+          data-filter-tag={tag}
+          class="px-2.5 py-1 rounded-lg f-surface-2 cursor-pointer transition hover:opacity-85"
+          style="color: var(--muted);"
+        >
+          #{tag} <span class="opacity-65">{cnt}</span>
+        </button>
+      ))}
+    </div>
+
+    <!-- Article Cards Grid -->
+    <div id="archive-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {tutorials.map((t) => (
+        <a
+          href={t.url}
+          data-article-card
+          data-category={t.category}
+          data-series={t.series}
+          data-series-order={t.seriesOrder}
+          data-tags={t.tags.join(',')}
+          data-date={formatDate(t.date)}
+          data-updated={formatDate(t.updated)}
+          data-chars={t.chars}
+          class="f-card f-card-interactive p-5 no-underline flex flex-col justify-between gap-3.5"
+          style="color: var(--ink);"
+        >
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2 py-0.5 rounded-md f-pill font-medium shrink-0">{t.category}</span>
+                <span class="truncate" style="color: var(--subtle);">{t.series}</span>
+              </div>
+              <span class="font-mono shrink-0" style="color: var(--subtle);">
+                {t.readMin}m · {(t.chars / 1000).toFixed(1)}k字
+              </span>
+            </div>
+
+            <h2 class="text-base font-bold leading-snug">{t.title}</h2>
+            <p class="text-xs leading-relaxed line-clamp-2" style="color: var(--muted);">
+              {t.description}
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t text-xs" style="border-color: var(--line); color: var(--subtle);">
+            <div class="flex items-center gap-2 font-mono">
+              <span>{formatDate(t.updated)}</span>
+              {t.mermaidCount > 0 && <span style="color: var(--accent);">◇ {t.mermaidCount} 图</span>}
+              <span data-read-badge={t.slug} class="hidden font-sans font-semibold" style="color: var(--accent);">✓ 已读</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              {t.tags.slice(0, 4).map((tag) => <span>#{tag}</span>)}
+            </div>
+          </div>
+        </a>
+      ))}
+    </div>
+
+    <div id="archive-empty" class="hidden f-card p-10 text-center text-sm" style="color: var(--muted);">
+      当前筛选条件下暂无匹配文章，点击「全部」可重置筛选。
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      function initArchive() {
+        var grid = document.getElementById('archive-grid');
+        var sortEl = document.getElementById('archive-sort');
+        var emptyEl = document.getElementById('archive-empty');
+        if (!grid) return;
+
+        var activeCat = '全部';
+        var activeTag = '';
+        var activeSort = 'updated';
+
+        function apply() {
+          var cards = Array.from(grid.querySelectorAll('[data-article-card]'));
+          cards.sort(function (a, b) {
+            if (activeSort === 'date') return (b.dataset.date || '').localeCompare(a.dataset.date || '');
+            if (activeSort === 'chars') return Number(b.dataset.chars || 0) - Number(a.dataset.chars || 0);
+            if (activeSort === 'series') {
+              var sc = (a.dataset.series || '').localeCompare(b.dataset.series || '');
+              return sc !== 0 ? sc : Number(a.dataset.seriesOrder || 0) - Number(b.dataset.seriesOrder || 0);
+            }
+            return (b.dataset.updated || '').localeCompare(a.dataset.updated || '');
+          });
+
+          var visible = 0;
+          cards.forEach(function (card) {
+            grid.appendChild(card);
+            var catOk = activeCat === '全部' || card.dataset.category === activeCat;
+            var tags = (card.dataset.tags || '').split(',');
+            var tagOk = !activeTag || tags.indexOf(activeTag) !== -1;
+            var show = catOk && tagOk;
+            card.classList.toggle('hidden', !show);
+            if (show) visible++;
+          });
+          if (emptyEl) emptyEl.classList.toggle('hidden', visible > 0);
+        }
+
+        document.querySelectorAll('[data-filter-cat]').forEach(function (btn) {
+          if (btn.dataset.bound) return;
+          btn.dataset.bound = '1';
+          btn.addEventListener('click', function () {
+            activeCat = btn.getAttribute('data-filter-cat') || '全部';
+            document.querySelectorAll('[data-filter-cat]').forEach(function (b) {
+              var on = b.getAttribute('data-filter-cat') === activeCat;
+              b.classList.toggle('f-gradient-btn', on);
+              b.classList.toggle('f-card', !on);
+              b.style.color = on ? '#ffffff' : 'var(--muted)';
+            });
+            apply();
+          });
+        });
+
+        document.querySelectorAll('[data-filter-tag]').forEach(function (btn) {
+          if (btn.dataset.bound) return;
+          btn.dataset.bound = '1';
+          btn.addEventListener('click', function () {
+            activeTag = btn.getAttribute('data-filter-tag') || '';
+            document.querySelectorAll('[data-filter-tag]').forEach(function (b) {
+              var on = (b.getAttribute('data-filter-tag') || '') === activeTag;
+              b.classList.toggle('f-pill', on);
+              b.classList.toggle('f-surface-2', !on);
+              b.style.color = on ? 'var(--accent)' : 'var(--muted)';
+            });
+            apply();
+          });
+        });
+
+        if (sortEl && !sortEl.dataset.bound) {
+          sortEl.dataset.bound = '1';
+          sortEl.addEventListener('change', function () {
+            activeSort = sortEl.value;
+            apply();
+          });
+        }
+      }
+
+      initArchive();
+      document.addEventListener('astro:page-load', initArchive);
+    })();
+  </script>
+</BaseLayout>

@@ -1,3 +1,17 @@
+---
+title: "给 Claude 配一条美国专线：WireGuard → VLESS → Tailscale 内网代理全记录"
+shortTitle: "Claude 专线全记录：WireGuard → VLESS → Tailscale"
+description: "记录从 WireGuard 到 VLESS+Reality 再演进至 Tailscale 内网代理的全过程实测、GCP 成本优化与分流策略，只让 Claude 走专线、不影响本机其他代理。"
+date: 2026-10-12
+updated: 2026-10-25
+category: "Claude & AI 实战"
+series: "Claude 稳定专线体系"
+seriesOrder: 1
+tags: ["WireGuard", "VLESS", "Tailscale", "Claude", "GCP"]
+difficulty: "架构演进"
+featured: false
+---
+
 # 给 Claude 配一条美国专线：WireGuard → VLESS → Tailscale 内网代理全记录
 
 > ⚠️ **v2.0 状态更新（2026-10-21）**：当前推荐方案是第 12 节的 **Tailscale 内网代理**（2026-10-21 实测落地、自测通过）；VLESS+Reality（第 11 节）降为备用通道；WireGuard 仅保留作闲置备份。**只想落地的读者可以直接跳到第 12 节**——它是自包含的，前几代的演进史对理解"为什么最后是这个方案"有帮助，但不是前置条件。

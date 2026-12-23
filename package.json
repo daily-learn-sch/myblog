@@ -1,22 +1,26 @@
 {
   "name": "blog",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "directories": {
-    "doc": "docs"
-  },
+  "version": "2.0.0",
+  "type": "module",
+  "description": "小海的技术笔记 · Astro Flagship 个人技术博客",
   "scripts": {
-    "docs:dev": "vitepress dev docs",
-    "docs:build": "vitepress build docs",
-    "docs:preview": "vitepress preview docs"
+    "docs:dev": "astro dev",
+    "docs:build": "astro build --force && pagefind --site docs/.vitepress/dist && node scripts/check-urls.mjs",
+    "docs:preview": "astro preview",
+    "check:urls": "node scripts/check-urls.mjs",
+    "encrypt:guide": "node scripts/encrypt-guide.mjs"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^5.18.2",
+    "beautiful-mermaid": "^1.1.3",
+    "tailwindcss": "^4.3.5",
+    "unist-util-visit": "^5.0.0"
+  },
   "devDependencies": {
-    "mermaid": "^11.17.2",
-    "vitepress": "^1.6.4",
-    "vitepress-plugin-mermaid": "^2.0.17"
-  }
+    "pagefind": "^1.6.0"
+  },
+  "license": "ISC"
 }
