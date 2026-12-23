@@ -24,6 +24,7 @@ const REQUIRED_FILES = [
   'CNAME',
   'robots.txt',
   'rss.xml',
+  'rss/styles.xsl',
   'sitemap-index.xml',
   'favicon.svg',
   'pagefind/pagefind.js',
@@ -101,6 +102,18 @@ for (const file of htmlFiles) {
   }
   if (content.includes('c4Diagram') || content.includes('sankeyDiagram')) {
     fail(`Unexpected client Mermaid chunk preloaded in ${rel}`);
+  }
+}
+
+// 5. Verify RSS links do not emit broken trailing slashes on article URLs
+const rssPath = path.join(DIST_DIR, 'rss.xml');
+if (fs.existsSync(rssPath)) {
+  const rssContent = fs.readFileSync(rssPath, 'utf8');
+  if (/\/tutorials\/[a-z0-9-]+\/<\/link>/.test(rssContent)) {
+    fail('RSS feed contains trailing slash on /tutorials/<slug>/ which 404s on GitHub Pages');
+  }
+  if (!rssContent.includes('<?xml-stylesheet href="/rss/styles.xsl" type="text/xsl"?>')) {
+    fail('RSS feed missing XSLT stylesheet declaration');
   }
 }
 
