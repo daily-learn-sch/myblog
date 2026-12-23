@@ -10,6 +10,7 @@ interface SearchItem {
   tags: string[];
   date: string;
   readMin: number;
+  isPrivate?: boolean;
 }
 
 interface Props {
@@ -157,11 +158,13 @@ const { searchIndex } = Astro.props;
         });
 
         var matchedArticles = articles.filter(function (a) {
+          if (!q && a.isPrivate) return false;
           return !q ||
             a.title.toLowerCase().includes(q) ||
             a.description.toLowerCase().includes(q) ||
             a.category.toLowerCase().includes(q) ||
             a.series.toLowerCase().includes(q) ||
+            a.slug.toLowerCase().includes(q) ||
             a.tags.some(function (t) { return t.toLowerCase().includes(q); });
         });
 
@@ -197,12 +200,14 @@ const { searchIndex } = Astro.props;
         }
 
         if (matchedArticles.length) {
-          html += '<div class="px-2.5 pt-2 pb-1 text-xs font-semibold" style="color: var(--subtle);">实战教程 (' + matchedArticles.length + ')</div>';
+          html += '<div class="px-2.5 pt-2 pb-1 text-xs font-semibold" style="color: var(--subtle);">实战教程与文档 (' + matchedArticles.length + ')</div>';
           matchedArticles.slice(0, q ? 8 : 6).forEach(function (a) {
-            html += '<a data-cmd-item="' + (itemIdx++) + '" href="' + escapeHtml(a.url) + '" class="block px-3 py-2.5 rounded-xl no-underline f-surface-2 transition">' +
+            var targetAttr = a.isPrivate ? ' target="_blank" rel="noopener noreferrer"' : '';
+            var badgeText = a.isPrivate ? '🔒 加密' : (a.readMin + 'm');
+            html += '<a data-cmd-item="' + (itemIdx++) + '" href="' + escapeHtml(a.url) + '"' + targetAttr + ' class="block px-3 py-2.5 rounded-xl no-underline f-surface-2 transition">' +
               '<div class="flex items-center justify-between gap-2">' +
                 '<span class="text-xs sm:text-sm font-semibold truncate" style="color: var(--ink);">' + escapeHtml(a.title) + '</span>' +
-                '<span class="text-xs font-mono shrink-0" style="color: var(--subtle);">' + a.readMin + 'm</span>' +
+                '<span class="text-xs font-mono shrink-0" style="color: var(--subtle);">' + badgeText + '</span>' +
               '</div>' +
               '<div class="text-xs mt-0.5 line-clamp-2" style="color: var(--muted);">' + escapeHtml(a.description) + '</div>' +
             '</a>';

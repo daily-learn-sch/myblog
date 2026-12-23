@@ -37,18 +37,34 @@ const normalizedPath = canonicalPath.endsWith('.html')
 const canonicalUrl = new URL(normalizedPath || '/', SITE.url).toString();
 
 const allTutorials = await getAllTutorials();
-const searchIndex = allTutorials.map((t) => ({
-  slug: t.slug,
-  url: t.url,
-  title: t.title,
-  shortTitle: t.shortTitle,
-  description: t.description,
-  category: t.category,
-  series: t.series,
-  tags: t.tags,
-  date: formatDate(t.date),
-  readMin: t.readMin,
-}));
+const searchIndex = [
+  ...allTutorials.map((t) => ({
+    slug: t.slug,
+    url: t.url,
+    title: t.title,
+    shortTitle: t.shortTitle,
+    description: t.description,
+    category: t.category,
+    series: t.series,
+    tags: t.tags,
+    date: formatDate(t.date),
+    readMin: t.readMin,
+    isPrivate: false,
+  })),
+  ...SITE.privateGuides.map((g) => ({
+    slug: g.slug,
+    url: g.url,
+    title: g.title,
+    shortTitle: g.shortTitle,
+    description: g.description,
+    category: g.category,
+    series: g.series,
+    tags: [...g.tags],
+    date: g.date,
+    readMin: g.readMin,
+    isPrivate: true,
+  })),
+];
 
 const jsonLd = articleMeta
   ? {

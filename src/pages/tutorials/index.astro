@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../site.config';
 import { getAllTutorials, formatDate, formatCharsWan } from '../../utils/tutorials';
 
 const tutorials = await getAllTutorials();
@@ -144,6 +145,40 @@ const topTags = [...tagCounts.entries()]
     <div id="archive-empty" class="hidden f-card p-10 text-center text-sm" style="color: var(--muted);">
       当前筛选条件下暂无匹配文章，点击「全部」可重置筛选。
     </div>
+
+    <!-- Encrypted / Private Guides Section (noindex, direct unlock) -->
+    {SITE.privateGuides.length > 0 && (
+      <section class="pt-4 space-y-3">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold" style="color: var(--subtle);">🔒 私密加密手册（需密码解锁 · 不被搜索引擎收录）</span>
+          <span style="color: var(--subtle);">按 ⌘K 搜「香港 / 赴港」也可直达</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {SITE.privateGuides.map((g) => (
+            <a
+              href={g.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="f-card f-card-interactive p-5 no-underline flex flex-col justify-between gap-3"
+              style="color: var(--ink);"
+            >
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="px-2 py-0.5 rounded-md f-pill font-medium">AES-256-GCM 加密</span>
+                  <span class="font-mono" style="color: var(--subtle);">{g.date}</span>
+                </div>
+                <h2 class="text-base font-bold leading-snug">{g.title}</h2>
+                <p class="text-xs leading-relaxed" style="color: var(--muted);">{g.description}</p>
+              </div>
+              <div class="flex items-center justify-between pt-3 border-t text-xs" style="border-color: var(--line);">
+                <span class="font-mono" style="color: var(--subtle);">/guides/hk-2026-guide.html</span>
+                <span class="font-semibold" style="color: var(--accent);">输入密码解锁 ↗</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
   </div>
 
   <script is:inline>

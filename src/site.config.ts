@@ -27,6 +27,20 @@ export const SITE = {
       desc: '自研每日英语精听与影子跟读练习站，搭配定时任务 + Cloudflare R2 全自动更新。',
     },
   ],
+  privateGuides: [
+    {
+      slug: 'hk-2026-guide',
+      url: '/guides/hk-2026-guide.html',
+      title: '🔒 2026 赴港实战手册（需密码访问）',
+      shortTitle: '🔒 2026 赴港实战手册（加密）',
+      description: '端到端 AES-256-GCM 加密的独立交互手册，正文仅在你的浏览器内存中解密展示。',
+      category: '私密文档',
+      series: '私密手册',
+      tags: ['香港', '赴港', '香港行', 'hk', '加密', '私密文档'],
+      date: '2026-12-20',
+      readMin: 15,
+    },
+  ],
   seriesTracks: [
     {
       name: 'Claude 稳定专线体系',
