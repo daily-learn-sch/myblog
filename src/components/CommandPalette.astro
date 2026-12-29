@@ -38,7 +38,7 @@ const { searchIndex } = Astro.props;
         id="cmd-palette-input"
         type="text"
         autocomplete="off"
-        placeholder="搜索全文/报错关键词，或输入命令（极光 / 暗夜 / 纸墨 / RSS）..."
+        placeholder="搜索全文/私密手册（如 49天 / 假期 / 香港），或输入命令..."
         class="flex-1 bg-transparent outline-none text-sm"
         style="color: var(--ink);"
       />
@@ -56,7 +56,7 @@ const { searchIndex } = Astro.props;
 
     <div class="px-4 py-2 text-xs flex items-center justify-between border-t" style="border-color: var(--line); color: var(--subtle);">
       <span>⌘K / / 唤起 · ↑↓ 选择 · Enter 打开</span>
-      <span id="cmd-search-engine-badge">即时索引 + Pagefind 中文全文</span>
+      <span id="cmd-search-engine-badge">0ms 即时索引 + Pagefind 异步全文</span>
     </div>
   </div>
 </div>
@@ -68,6 +68,8 @@ const { searchIndex } = Astro.props;
     var pagefindMod = null;
     var pagefindFailed = false;
     var activeIdx = 0;
+    var remoteArticles = null;
+    var lastRemoteSyncMs = 0;
 
     function escapeHtml(s) {
       return String(s).replace(/[&<>"']/g, function (c) {
@@ -75,7 +77,14 @@ const { searchIndex } = Astro.props;
       });
     }
 
+    function compact(s) {
+      return String(s || '').toLowerCase().replace(/\s+/g, '');
+    }
+
     function getArticles() {
+      if (Array.isArray(remoteArticles) && remoteArticles.length) {
+        return remoteArticles;
+      }
       try {
         var el = document.getElementById('xhx-search-index');
         return el ? JSON.parse(el.textContent || '[]') : [];
@@ -84,16 +93,73 @@ const { searchIndex } = Astro.props;
       }
     }
 
+    function refreshRemoteIndex(onUpdated) {
+      var now = Date.now();
+      if (now - lastRemoteSyncMs < 60000) return;
+      lastRemoteSyncMs = now;
+      fetch('/search-index.json?t=' + now, { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (Array.isArray(data) && data.length) {
+            remoteArticles = data;
+            if (typeof onUpdated === 'function') onUpdated();
+          }
+        })
+        .catch(function () {});
+    }
+
+    function withTimeout(promise, ms) {
+      return new Promise(function (resolve) {
+        var settled = false;
+        var timer = setTimeout(function () {
+          if (!settled) { settled = true; resolve(null); }
+        }, ms);
+        Promise.resolve(promise).then(function (v) {
+          if (!settled) { settled = true; clearTimeout(timer); resolve(v); }
+        }).catch(function () {
+          if (!settled) { settled = true; clearTimeout(timer); resolve(null); }
+        });
+      });
+    }
+
     async function loadPagefind() {
       if (pagefindMod || pagefindFailed) return pagefindMod;
       try {
         var pfUrl = '/pagefind/pagefind.js';
-        pagefindMod = await import(pfUrl);
-        if (pagefindMod && pagefindMod.init) await pagefindMod.init();
+        var mod = await withTimeout(import(pfUrl), 3500);
+        if (!mod) return null;
+        pagefindMod = mod;
+        if (pagefindMod && pagefindMod.init) {
+          await withTimeout(pagefindMod.init(), 3500);
+        }
       } catch (e) {
         pagefindFailed = true;
       }
       return pagefindMod;
+    }
+
+    function scoreArticle(a, rawQ) {
+      if (!rawQ) return a.isPrivate ? -1 : 1;
+      var qLower = rawQ.toLowerCase();
+      var qCompact = compact(rawQ);
+      var tokens = qLower.split(/\s+/).filter(Boolean);
+
+      var titleC = compact(a.title);
+      var shortC = compact(a.shortTitle);
+      var slugC = compact(a.slug) + compact(a.url);
+      var tagsC = (a.tags || []).map(compact);
+      var fullC = [titleC, shortC, compact(a.description), compact(a.category), compact(a.series), slugC, tagsC.join('|')].join(' ');
+
+      var matched = fullC.includes(qCompact) || (tokens.length > 1 && tokens.every(function (t) { return fullC.includes(compact(t)); }));
+      if (!matched) return -1;
+
+      var score = 10;
+      if (tagsC.some(function (t) { return t === qCompact; })) score += 100;
+      if (titleC.includes(qCompact) || shortC.includes(qCompact)) score += 60;
+      if (tagsC.some(function (t) { return t.includes(qCompact); })) score += 40;
+      if (slugC.includes(qCompact)) score += 30;
+      if (a.isPrivate) score += 15;
+      return score;
     }
 
     function getQuickActions() {
@@ -149,55 +215,9 @@ const { searchIndex } = Astro.props;
         });
       }
 
-      async function renderResults(rawQuery) {
-        var token = ++renderToken;
-        var q = (rawQuery || '').trim().toLowerCase();
-        var articles = getArticles();
-        var actions = getQuickActions().filter(function (a) {
-          return !q || a.label.toLowerCase().includes(q) || a.keywords.toLowerCase().includes(q);
-        });
-
-        var matchedArticles = articles.filter(function (a) {
-          if (!q && a.isPrivate) return false;
-          return !q ||
-            a.title.toLowerCase().includes(q) ||
-            a.description.toLowerCase().includes(q) ||
-            a.category.toLowerCase().includes(q) ||
-            a.series.toLowerCase().includes(q) ||
-            a.slug.toLowerCase().includes(q) ||
-            a.tags.some(function (t) { return t.toLowerCase().includes(q); });
-        });
-
-        // If user typed a query, also run Pagefind full-text search for body matches
-        var fullTextHits = [];
-        if (q.length >= 2) {
-          var pf = await loadPagefind();
-          if (pf && token === renderToken) {
-            try {
-              var res = await pf.search(q);
-              var top = res.results.slice(0, 6);
-              var dataList = await Promise.all(top.map(function (r) { return r.data(); }));
-              fullTextHits = dataList.filter(function (d) {
-                return d && d.url && !d.url.includes('/guides/');
-              });
-            } catch (e) {}
-          }
-        }
-        if (token !== renderToken) return;
-
+      function paintList(rawQuery, q, matchedArticles, actions, fullTextHits) {
         var html = '';
         var itemIdx = 0;
-
-        if (q && fullTextHits.length) {
-          html += '<div class="px-2.5 pt-1 pb-1 text-xs font-semibold" style="color: var(--subtle);">全文正文命中（Pagefind）</div>';
-          fullTextHits.forEach(function (hit) {
-            var cleanUrl = hit.url.replace(/\.html$/, '');
-            html += '<a data-cmd-item="' + (itemIdx++) + '" href="' + escapeHtml(cleanUrl) + '" class="block px-3 py-2.5 rounded-xl no-underline f-surface-2 transition">' +
-              '<div class="text-xs sm:text-sm font-semibold truncate" style="color: var(--ink);">' + escapeHtml((hit.meta && hit.meta.title) || cleanUrl) + '</div>' +
-              '<div class="text-xs mt-1 line-clamp-2" style="color: var(--muted);">' + hit.excerpt + '</div>' +
-            '</a>';
-          });
-        }
 
         if (matchedArticles.length) {
           html += '<div class="px-2.5 pt-2 pb-1 text-xs font-semibold" style="color: var(--subtle);">实战教程与文档 (' + matchedArticles.length + ')</div>';
@@ -210,6 +230,17 @@ const { searchIndex } = Astro.props;
                 '<span class="text-xs font-mono shrink-0" style="color: var(--subtle);">' + badgeText + '</span>' +
               '</div>' +
               '<div class="text-xs mt-0.5 line-clamp-2" style="color: var(--muted);">' + escapeHtml(a.description) + '</div>' +
+            '</a>';
+          });
+        }
+
+        if (q && fullTextHits.length) {
+          html += '<div class="px-2.5 pt-2 pb-1 text-xs font-semibold" style="color: var(--subtle);">全文正文命中（Pagefind）</div>';
+          fullTextHits.forEach(function (hit) {
+            var cleanUrl = hit.url.replace(/\.html$/, '');
+            html += '<a data-cmd-item="' + (itemIdx++) + '" href="' + escapeHtml(cleanUrl) + '" class="block px-3 py-2.5 rounded-xl no-underline f-surface-2 transition">' +
+              '<div class="text-xs sm:text-sm font-semibold truncate" style="color: var(--ink);">' + escapeHtml((hit.meta && hit.meta.title) || cleanUrl) + '</div>' +
+              '<div class="text-xs mt-1 line-clamp-2" style="color: var(--muted);">' + hit.excerpt + '</div>' +
             '</a>';
           });
         }
@@ -244,11 +275,55 @@ const { searchIndex } = Astro.props;
         });
       }
 
+      async function renderResults(rawQuery) {
+        var token = ++renderToken;
+        var q = (rawQuery || '').trim().toLowerCase();
+        var qCompact = compact(q);
+        var articles = getArticles();
+        var actions = getQuickActions().filter(function (a) {
+          return !q || compact(a.label).includes(qCompact) || compact(a.keywords).includes(qCompact);
+        });
+
+        var matchedArticles = articles
+          .map(function (a) { return { item: a, score: scoreArticle(a, q) }; })
+          .filter(function (x) { return x.score >= 0; })
+          .sort(function (a, b) { return b.score - a.score; })
+          .map(function (x) { return x.item; });
+
+        // 1. Paint instant index results in 0ms — NEVER block behind Pagefind network fetch!
+        paintList(rawQuery, q, matchedArticles, actions, []);
+
+        // 2. Asynchronously enrich with Pagefind full-text body hits (bounded timeout)
+        if (q.length >= 2) {
+          var pf = await loadPagefind();
+          if (pf && token === renderToken) {
+            try {
+              var res = await withTimeout(pf.search(q), 3500);
+              if (res && res.results && token === renderToken) {
+                var top = res.results.slice(0, 6);
+                var dataList = await Promise.all(top.map(function (r) { return withTimeout(r.data(), 2500); }));
+                var fullTextHits = dataList.filter(function (d) {
+                  return d && d.url && !d.url.includes('/guides/');
+                });
+                if (token === renderToken && fullTextHits.length) {
+                  paintList(rawQuery, q, matchedArticles, actions, fullTextHits);
+                }
+              }
+            } catch (e) {}
+          }
+        }
+      }
+
       function openModal(prefill) {
         modal.classList.remove('hidden');
         modal.classList.add('flex');
         input.value = prefill || '';
         renderResults(prefill || '');
+        refreshRemoteIndex(function () {
+          if (!modal.classList.contains('hidden')) {
+            renderResults(input.value);
+          }
+        });
         setTimeout(function () { input.focus(); }, 20);
       }
 
@@ -272,6 +347,9 @@ const { searchIndex } = Astro.props;
         });
         if (closeBtn) closeBtn.addEventListener('click', closeModal);
         input.addEventListener('input', function (e) {
+          renderResults(e.target.value);
+        });
+        input.addEventListener('compositionend', function (e) {
           renderResults(e.target.value);
         });
         input.addEventListener('keydown', function (e) {

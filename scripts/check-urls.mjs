@@ -29,6 +29,7 @@ const REQUIRED_FILES = [
   'sitemap-index.xml',
   'favicon.svg',
   'pagefind/pagefind.js',
+  'search-index.json',
 ];
 
 let failed = false;
