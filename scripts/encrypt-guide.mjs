@@ -143,7 +143,7 @@ async function main() {
 
   <script id="enc-payload" type="application/json">${payload}</script>
   <script>
-    const SESSION_KEY = 'hk_guide_unlocked_pwd_v1';
+    const SESSION_KEY = 'guide_unlocked_pwd_v1:' + location.pathname;
     const payload = JSON.parse(document.getElementById('enc-payload').textContent);
     const pwdInput = document.getElementById('pwd');
     const toggleBtn = document.getElementById('toggleBtn');

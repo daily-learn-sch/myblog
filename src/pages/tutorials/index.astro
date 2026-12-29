@@ -151,7 +151,7 @@ const topTags = [...tagCounts.entries()]
       <section class="pt-4 space-y-3">
         <div class="flex items-center justify-between text-xs">
           <span class="font-bold" style="color: var(--subtle);">🔒 私密加密手册（需密码解锁 · 不被搜索引擎收录）</span>
-          <span style="color: var(--subtle);">按 ⌘K 搜「香港 / 赴港」也可直达</span>
+          <span style="color: var(--subtle);">按 ⌘K 搜关键词（如「假期 / 香港」）也可直达</span>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           {SITE.privateGuides.map((g) => (
@@ -171,7 +171,7 @@ const topTags = [...tagCounts.entries()]
                 <p class="text-xs leading-relaxed" style="color: var(--muted);">{g.description}</p>
               </div>
               <div class="flex items-center justify-between pt-3 border-t text-xs" style="border-color: var(--line);">
-                <span class="font-mono" style="color: var(--subtle);">/guides/hk-2026-guide.html</span>
+                <span class="font-mono" style="color: var(--subtle);">{g.url}</span>
                 <span class="font-semibold" style="color: var(--accent);">输入密码解锁 ↗</span>
               </div>
             </a>

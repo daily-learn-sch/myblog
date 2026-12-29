@@ -19,6 +19,7 @@ const REQUIRED_FILES = [
   'tutorials/supabase-postgresql-mysql-guide.html',
   'tutorials/vpn-tools-guide.html',
   'guides/hk-2026-guide.html',
+  'guides/vacation-49d-2027.html',
   'skills/claude-session-sync/SKILL.md',
   'skills/claude-session-sync/SKILL.cn.md',
   'CNAME',

@@ -29,6 +29,18 @@ export const SITE = {
   ],
   privateGuides: [
     {
+      slug: 'vacation-49d-2027',
+      url: '/guides/vacation-49d-2027.html',
+      title: '🔒 49 天静默跃迁作战总图（需密码访问）',
+      shortTitle: '🔒 49 天静默跃迁总图（加密）',
+      description: '端到端 AES-256-GCM 加密的个人阶段规划与验收手册，正文仅在你的浏览器内存中解密展示。',
+      category: '私密文档',
+      series: '私密手册',
+      tags: ['假期', '规划', '49天', '50天', '英语', '交易', '读书', '加密', '私密文档'],
+      date: '2026-12-29',
+      readMin: 12,
+    },
+    {
       slug: 'hk-2026-guide',
       url: '/guides/hk-2026-guide.html',
       title: '🔒 2026 赴港实战手册（需密码访问）',
