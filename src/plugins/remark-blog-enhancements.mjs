@@ -199,15 +199,21 @@ export default function remarkBlogEnhancements() {
           .replace(/@import\s+url\([^)]*fonts\.googleapis\.com[^)]*\);?/gi, '')
           .replace(/font-family:\s*'Inter',\s*system-ui,\s*sans-serif;?/gi, 'font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", system-ui, sans-serif;');
 
+        const vbMatch = svg.match(/viewBox="[\d.\-]+\s+[\d.\-]+\s+([\d.]+)\s+([\d.]+)"/);
+        const vbW = vbMatch ? parseFloat(vbMatch[1]) : 0;
+        const isWide = vbW > 520;
+        const mobileW = Math.min(820, Math.max(580, Math.round(vbW * 0.72)));
+
         const html = `
-<figure class="mermaid-figure" data-mermaid-idx="${diagramIdx}">
+<figure class="mermaid-figure" data-mermaid-idx="${diagramIdx}"${isWide ? ' data-has-wide="true"' : ''}>
   <div class="mermaid-figure-bar">
-    <span>◇ 架构拓扑图 #${diagramIdx} · 构建期 SVG（零前端渲染开销）</span>
-    <button type="button" class="mermaid-zoom-btn" data-mermaid-expand>⛶ 全屏精览</button>
+    <span class="mermaid-figure-title">◇ 架构图 #${diagramIdx}</span>
+    <button type="button" class="mermaid-zoom-btn" data-mermaid-expand>⛶ 放大查看</button>
   </div>
-  <div class="mermaid-svg-wrap" data-mermaid-expand title="点击全屏放大查看">
+  <div class="mermaid-svg-wrap" data-mermaid-expand${isWide ? ` data-wide-svg="true" style="--svg-mobile-w: ${mobileW}px;"` : ''} title="点击全屏放大查看">
     ${svg}
   </div>
+  <div class="mermaid-mobile-hint">← 左右滑动查看完整拓扑 · 点击右上角全屏放大 →</div>
 </figure>`;
         parent.children[index] = { type: 'html', value: html };
       } catch (err) {

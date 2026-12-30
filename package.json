@@ -2,7 +2,7 @@
   "name": "blog",
   "version": "2.0.0",
   "type": "module",
-  "description": "小海的技术笔记 · Astro Flagship 个人技术博客",
+  "description": "XHX Blog · Astro Flagship 个人技术博客",
   "scripts": {
     "docs:dev": "astro dev",
     "docs:build": "astro build --force && pagefind --site docs/.vitepress/dist && node scripts/check-urls.mjs",

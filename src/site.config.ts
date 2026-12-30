@@ -1,6 +1,6 @@
 export const SITE = {
-  title: '小海的技术笔记',
-  shortName: '小海',
+  title: 'XHX Blog',
+  shortName: 'XHX',
   tagline: '把硬核踩坑，写成能直接跑通的交互式蓝图',
   description:
     'Java 后端与 AI 工程化实战博客：涵盖 Claude 稳定专线与静态住宅 IP、代理网络基建、Apple Silicon 本地大模型与独立站全栈自动化。',

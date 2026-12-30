@@ -20,16 +20,22 @@ const navLinks = [
 ---
 
 <header class="site-header sticky top-0 z-40">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-3">
     <!-- Left Brand -->
     <a
       href="/"
-      class="flex items-center gap-2.5 no-underline shrink-0"
+      class="min-h-[42px] flex items-center gap-2.5 no-underline shrink-0 pr-1"
       style="color: var(--ink);"
       aria-label={SITE.title}
     >
-      <span class="w-7 h-7 rounded-lg f-gradient-btn inline-flex items-center justify-center text-xs font-bold shrink-0">海</span>
-      <span class="text-sm font-bold tracking-tight">{SITE.title}</span>
+      <img
+        src="/favicon.svg"
+        alt={SITE.title}
+        width="30"
+        height="30"
+        class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg shrink-0 shadow-sm"
+      />
+      <span class="text-sm sm:text-base font-extrabold tracking-tight">{SITE.title}</span>
     </a>
 
     <!-- Center Navigation / Dynamic Island on Article Scroll (desktop) -->
@@ -38,7 +44,7 @@ const navLinks = [
         {navLinks.map((item) => (
           <a
             href={item.href}
-            class={`px-3.5 py-1.5 rounded-lg text-xs font-medium no-underline transition ${
+            class={`px-3.5 py-2 rounded-lg text-xs font-medium no-underline transition ${
               item.active ? 'f-pill font-semibold' : 'hover:opacity-85'
             }`}
             style={item.active ? '' : 'color: var(--muted);'}
@@ -90,16 +96,16 @@ const navLinks = [
       )}
     </div>
 
-    <!-- Right Controls + Anchored Theme Studio Popover -->
+    <!-- Right Controls + Anchored Theme Studio Popover (40px+ mobile touch targets) -->
     <div class="relative flex items-center gap-1.5">
       <button
         type="button"
         data-open-cmd
-        class="px-3 py-1.5 rounded-lg f-surface-2 text-xs flex items-center gap-2 cursor-pointer hover:opacity-90 transition"
+        class="h-10 w-10 sm:h-9 sm:w-auto sm:px-3 rounded-xl sm:rounded-lg f-surface-2 text-xs flex items-center justify-center gap-2 cursor-pointer hover:opacity-90 transition"
         style="color: var(--muted);"
         aria-label="打开命令与全文搜索面板"
       >
-        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <circle cx="11" cy="11" r="8" />
           <path d="m21 21-4.3-4.3" />
         </svg>
@@ -110,11 +116,11 @@ const navLinks = [
       <button
         type="button"
         id="btn-theme-studio"
-        class="px-3 py-1.5 rounded-lg f-surface-2 text-xs font-medium flex items-center gap-1.5 cursor-pointer hover:opacity-90 transition"
+        class="h-10 w-10 sm:h-9 sm:w-auto sm:px-3 rounded-xl sm:rounded-lg f-surface-2 text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer hover:opacity-90 transition"
         style="color: var(--ink);"
         aria-label="打开主题工坊"
       >
-        <svg class="w-3.5 h-3.5 shrink-0" style="color: var(--accent);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" style="color: var(--accent);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
           <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
           <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
@@ -127,7 +133,7 @@ const navLinks = [
       <button
         type="button"
         id="btn-mobile-menu"
-        class="md:hidden p-1.5 rounded-lg f-surface-2 text-xs cursor-pointer"
+        class="md:hidden h-10 w-10 rounded-xl f-surface-2 text-xs flex items-center justify-center cursor-pointer"
         style="color: var(--ink);"
         aria-label="展开导航菜单"
       >
@@ -136,18 +142,17 @@ const navLinks = [
         </svg>
       </button>
 
-      <!-- Anchored strictly underneath the Theme button at any viewport width -->
       <ThemeStudio />
     </div>
   </div>
 
-  <!-- Mobile Dropdown Navigation -->
-  <div id="mobile-nav-drawer" class="hidden md:hidden border-t px-4 py-2.5" style="border-color: var(--line); background: var(--surface-solid);">
-    <nav class="max-w-6xl mx-auto flex flex-wrap gap-1.5 text-xs">
+  <!-- Mobile Dropdown Navigation (44px touch targets) -->
+  <div id="mobile-nav-drawer" class="hidden md:hidden border-t px-3 py-3 shadow-xl" style="border-color: var(--line); background: var(--surface-solid);">
+    <nav class="max-w-6xl mx-auto grid grid-cols-3 gap-2 text-sm">
       {navLinks.map((item) => (
         <a
           href={item.href}
-          class={`px-3 py-2 rounded-lg font-medium no-underline flex-1 text-center ${
+          class={`min-h-[44px] px-3 rounded-xl font-medium no-underline flex items-center justify-center ${
             item.active ? 'f-pill font-semibold' : 'f-surface-2'
           }`}
           style={item.active ? '' : 'color: var(--ink);'}

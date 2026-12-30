@@ -1,4 +1,4 @@
-# 小海的技术笔记 (`blog.xiaohaixiong.com`)
+# XHX Blog (`blog.xiaohaixiong.com`)
 
 基于 **Astro 5 + Tailwind CSS v4 + TypeScript + Pagefind + beautiful-mermaid** 构建的 Flagship 独立技术博客，部署在 GitHub Pages。
 

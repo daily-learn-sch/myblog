@@ -5,9 +5,11 @@
     <html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN">
       <head>
         <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
         <title><xsl:value-of select="/rss/channel/title" /> · RSS 订阅源</title>
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         <style>
           :root {
             --bg: #f8f9fc;
@@ -210,10 +212,10 @@
         <div class="wrap">
           <div class="top-bar">
             <a class="brand" href="/">
-              <span class="logo">海</span>
+              <img src="/favicon.svg" alt="XHX Blog" width="28" height="28" style="border-radius: 8px; display: block;" />
               <span><xsl:value-of select="/rss/channel/title" /></span>
             </a>
-            <a class="back-link" href="/">← 返回博客首页</a>
+            <a class="back-link" href="/">← 返回 XHX Blog</a>
           </div>
 
           <section class="hero">

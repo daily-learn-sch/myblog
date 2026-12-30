@@ -28,6 +28,12 @@ const REQUIRED_FILES = [
   'rss/styles.xsl',
   'sitemap-index.xml',
   'favicon.svg',
+  'favicon.ico',
+  'apple-touch-icon.png',
+  'manifest.webmanifest',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/icon-maskable-512.png',
   'pagefind/pagefind.js',
   'search-index.json',
 ];

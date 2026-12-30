@@ -63,17 +63,17 @@ const heatOpacities = [0.09, 0.25, 0.46, 0.72, 0.96];
             <div class="flex flex-wrap items-center gap-2.5">
               <a
                 href="/tutorials/"
-                class="px-4 py-2.5 rounded-xl f-gradient-btn text-xs sm:text-sm font-semibold no-underline"
+                class="min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-xl f-gradient-btn text-sm font-semibold no-underline"
               >
                 浏览全部 {tutorials.length} 篇实战 →
               </a>
               <button
                 type="button"
                 data-open-cmd
-                class="px-4 py-2.5 rounded-xl f-surface-2 text-xs sm:text-sm font-medium cursor-pointer hover:opacity-85"
+                class="min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-xl f-surface-2 text-sm font-medium cursor-pointer hover:opacity-85"
                 style="color: var(--ink);"
               >
-                ⌘K 搜索全文 / 报错
+                <span class="hidden sm:inline font-mono mr-1.5">⌘K</span>搜索全文 / 报错
               </button>
             </div>
 
@@ -106,20 +106,20 @@ const heatOpacities = [0.09, 0.25, 0.46, 0.72, 0.96];
           </div>
 
           <!-- Animated Lightweight SVG Topology -->
-          <div class="p-3.5 rounded-xl" style="background: var(--surface-solid); border: 1px solid var(--line);">
-            <svg viewBox="0 0 420 62" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg" aria-label="静态住宅 IP 中转链路示意图">
-              <line x1="88" y1="31" x2="140" y2="31" stroke="var(--accent)" stroke-width="1.8" class="flow-line" />
-              <line x1="230" y1="31" x2="282" y2="31" stroke="var(--accent)" stroke-width="1.8" class="flow-line" />
-              <line x1="348" y1="31" x2="366" y2="31" stroke="var(--accent)" stroke-width="1.8" class="flow-line" />
+          <div class="p-3 sm:p-3.5 rounded-xl overflow-x-auto" style="background: var(--surface-solid); border: 1px solid var(--line);">
+            <svg viewBox="0 0 432 64" class="w-full min-w-[300px] h-auto" xmlns="http://www.w3.org/2000/svg" aria-label="静态住宅 IP 中转链路示意图">
+              <line x1="90" y1="32" x2="142" y2="32" stroke="var(--accent)" stroke-width="1.8" class="flow-line" />
+              <line x1="234" y1="32" x2="286" y2="32" stroke="var(--accent)" stroke-width="1.8" class="flow-line" />
+              <line x1="354" y1="32" x2="372" y2="32" stroke="var(--accent)" stroke-width="1.8" class="flow-line" />
               <g font-size="12" fill="currentColor">
-                <rect x="4" y="11" width="84" height="40" rx="10" fill="var(--surface-2)" stroke="currentColor" stroke-opacity="0.25" />
-                <text x="46" y="35" text-anchor="middle" font-weight="600">Mac</text>
-                <rect x="142" y="11" width="88" height="40" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4" />
-                <text x="186" y="35" text-anchor="middle" font-weight="700">GCP 中转</text>
-                <rect x="284" y="11" width="64" height="40" rx="10" fill="var(--surface-2)" stroke="currentColor" stroke-opacity="0.25" />
-                <text x="316" y="35" text-anchor="middle" font-weight="600">住宅IP</text>
-                <rect x="366" y="11" width="50" height="40" rx="10" fill="var(--surface-2)" stroke="var(--accent)" stroke-opacity="0.6" />
-                <text x="391" y="35" text-anchor="middle" font-weight="700">AI</text>
+                <rect x="6" y="12" width="84" height="40" rx="10" fill="var(--surface-2)" stroke="currentColor" stroke-opacity="0.25" />
+                <text x="48" y="36" text-anchor="middle" font-weight="600">Mac</text>
+                <rect x="144" y="12" width="90" height="40" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4" />
+                <text x="189" y="36" text-anchor="middle" font-weight="700">GCP 中转</text>
+                <rect x="288" y="12" width="66" height="40" rx="10" fill="var(--surface-2)" stroke="currentColor" stroke-opacity="0.25" />
+                <text x="321" y="36" text-anchor="middle" font-weight="600">住宅IP</text>
+                <rect x="372" y="12" width="52" height="40" rx="10" fill="var(--surface-2)" stroke="var(--accent)" stroke-opacity="0.6" />
+                <text x="398" y="36" text-anchor="middle" font-weight="700">AI</text>
               </g>
             </svg>
           </div>
@@ -176,7 +176,7 @@ const heatOpacities = [0.09, 0.25, 0.46, 0.72, 0.96];
             <h2 class="text-lg font-bold tracking-tight">最新实战长文</h2>
             <p class="text-xs mt-0.5" style="color: var(--muted);">按最近更新排序 · 每篇完整讲透并持续修订</p>
           </div>
-          <a href="/tutorials/" class="text-xs font-semibold no-underline hover:underline" style="color: var(--accent);">
+          <a href="/tutorials/" class="min-h-[40px] inline-flex items-center text-xs font-semibold no-underline hover:underline" style="color: var(--accent);">
             查看全部 {tutorials.length} 篇 →
           </a>
         </div>
@@ -214,7 +214,7 @@ const heatOpacities = [0.09, 0.25, 0.46, 0.72, 0.96];
           <div class="pt-1">
             <a
               href="/tutorials/"
-              class="block w-full py-3 rounded-xl f-card f-card-interactive text-center text-xs sm:text-sm font-semibold no-underline"
+              class="min-h-[46px] flex items-center justify-center w-full py-3 rounded-xl f-card f-card-interactive text-center text-xs sm:text-sm font-semibold no-underline"
               style="color: var(--accent);"
             >
               进入完整教程库（按分类 / 标签 / 篇幅筛选全部 {tutorials.length} 篇）→
@@ -255,7 +255,7 @@ const heatOpacities = [0.09, 0.25, 0.46, 0.72, 0.96];
         <!-- Public Projects -->
         <div class="f-card p-5 space-y-3">
           <div class="flex items-center justify-between text-xs">
-            <span class="font-bold">小海的公开作品</span>
+            <span class="font-bold">公开作品</span>
             <span class="px-2 py-0.5 rounded-full f-pill">在线运行</span>
           </div>
           {SITE.publicProjects.map((proj) => (
@@ -278,14 +278,14 @@ const heatOpacities = [0.09, 0.25, 0.46, 0.72, 0.96];
         <!-- Hot Tags -->
         <div class="f-card p-5 space-y-3">
           <div class="text-xs font-bold">高频技术标签</div>
-          <div class="flex flex-wrap gap-1.5 text-xs">
+          <div class="flex flex-wrap gap-2 text-xs">
             {hotTags.map(([tag, cnt]) => (
               <a
                 href={`/tutorials/?tag=${encodeURIComponent(tag)}`}
-                class="px-2.5 py-1 rounded-lg f-surface-2 no-underline hover:opacity-85 transition"
+                class="min-h-[36px] inline-flex items-center px-3 py-1.5 rounded-lg f-surface-2 no-underline hover:opacity-85 transition"
                 style="color: var(--muted);"
               >
-                #{tag} <span class="opacity-60">{cnt}</span>
+                #{tag} <span class="opacity-60 ml-1">{cnt}</span>
               </a>
             ))}
           </div>

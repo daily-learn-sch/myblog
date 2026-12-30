@@ -68,9 +68,14 @@ async function main() {
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>私密文档 · 请输入访问密码</title>
+<title>私密文档 · XHX Blog</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="XHX Blog">
 <script defer src="https://monitor.xiaohaixiong.com/t.js" data-site="blog"></script>
 <style>
   :root {
@@ -137,7 +142,7 @@ async function main() {
     </form>
     <div class="foot">
       <span>PBKDF2-SHA256</span>
-      <a href="/tutorials/">← 返回博客</a>
+      <a href="/tutorials/">← 返回 XHX Blog</a>
     </div>
   </main>
 

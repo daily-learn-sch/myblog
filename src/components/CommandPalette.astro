@@ -22,41 +22,44 @@ const { searchIndex } = Astro.props;
 
 <div
   id="cmd-palette-modal"
-  class="hidden fixed inset-0 z-50 items-start justify-center pt-16 sm:pt-20 px-3 sm:px-4"
-  style="background: rgba(5, 8, 16, 0.64); backdrop-filter: blur(8px);"
+  class="hidden fixed inset-0 z-50 items-start justify-center pt-3 sm:pt-20 px-2.5 sm:px-4"
+  style="background: rgba(5, 8, 16, 0.66); backdrop-filter: blur(8px);"
   role="dialog"
   aria-modal="true"
   aria-label="全局命令与全文搜索面板"
 >
   <div class="f-card w-full max-w-xl shadow-2xl overflow-hidden" style="background: var(--surface-solid);">
-    <div class="flex items-center gap-2.5 px-4 py-3 border-b" style="border-color: var(--line);">
+    <div class="flex items-center gap-2.5 px-3.5 sm:px-4 py-3 border-b" style="border-color: var(--line);">
       <svg class="w-4 h-4 shrink-0" style="color: var(--accent);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <circle cx="11" cy="11" r="8" />
         <path d="m21 21-4.3-4.3" />
       </svg>
       <input
         id="cmd-palette-input"
-        type="text"
+        type="search"
+        enterkeyhint="search"
         autocomplete="off"
-        placeholder="搜索全文/私密手册（如 49天 / 假期 / 香港），或输入命令..."
-        class="flex-1 bg-transparent outline-none text-sm"
+        placeholder="搜索文章、报错或私密手册..."
+        class="flex-1 min-w-0 bg-transparent outline-none text-base sm:text-sm"
         style="color: var(--ink);"
       />
       <button
         type="button"
         id="cmd-palette-close"
-        class="px-2 py-0.5 rounded-md text-xs f-surface-2 cursor-pointer"
+        class="min-h-[36px] px-3 sm:min-h-0 sm:px-2 sm:py-0.5 rounded-lg sm:rounded-md text-xs f-surface-2 cursor-pointer shrink-0"
         style="color: var(--muted);"
       >
-        ESC
+        <span class="sm:hidden">关闭</span>
+        <span class="hidden sm:inline">ESC</span>
       </button>
     </div>
 
-    <div id="cmd-palette-results" class="max-h-[62vh] overflow-y-auto p-2 space-y-1"></div>
+    <div id="cmd-palette-results" class="max-h-[72dvh] sm:max-h-[62vh] overflow-y-auto p-2 space-y-1.5 sm:space-y-1"></div>
 
-    <div class="px-4 py-2 text-xs flex items-center justify-between border-t" style="border-color: var(--line); color: var(--subtle);">
-      <span>⌘K / / 唤起 · ↑↓ 选择 · Enter 打开</span>
-      <span id="cmd-search-engine-badge">0ms 即时索引 + Pagefind 异步全文</span>
+    <div class="px-3.5 sm:px-4 py-2 text-xs flex items-center justify-between gap-2 border-t" style="border-color: var(--line); color: var(--subtle);">
+      <span class="hidden sm:inline">⌘K / / 唤起 · ↑↓ 选择 · Enter 打开</span>
+      <span class="sm:hidden">即时搜索 + 全文检索</span>
+      <span id="cmd-search-engine-badge" class="truncate">0ms 索引 + Pagefind</span>
     </div>
   </div>
 </div>
@@ -386,10 +389,11 @@ const { searchIndex } = Astro.props;
           window.__xhxOpenCmd && window.__xhxOpenCmd('');
         } else if (e.key === 'Escape') {
           if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
-          var pop = document.getElementById('theme-studio-popover');
-          if (pop) pop.classList.add('hidden');
+          if (window.__xhxCloseThemePop) window.__xhxCloseThemePop();
           var lb = document.getElementById('mermaid-lightbox');
           if (lb) { lb.classList.add('hidden'); lb.classList.remove('flex'); }
+          var mtoc = document.getElementById('mobile-toc-sheet');
+          if (mtoc) { mtoc.classList.add('hidden'); mtoc.classList.remove('flex'); }
         }
       });
     }

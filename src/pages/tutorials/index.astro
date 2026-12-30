@@ -19,25 +19,25 @@ const topTags = [...tagCounts.entries()]
 
 <BaseLayout
   title="实战教程"
-  description="小海的全部实战技术教程索引：涵盖 Claude 专线与静态住宅 IP、代理网络科普与排障、Mac 本地大模型、Supabase 与全自动发布。"
+  description="XHX Blog 全部实战技术教程索引：涵盖 Claude 专线与静态住宅 IP、代理网络科普与排障、Mac 本地大模型、Supabase 与全自动发布。"
   canonicalPath="/tutorials/"
 >
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-10 space-y-6">
+  <div class="max-w-6xl mx-auto px-3.5 sm:px-6 pt-5 pb-10 space-y-4 sm:space-y-6">
     <!-- Header -->
-    <div class="flex flex-wrap items-end justify-between gap-4">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
       <div class="space-y-1">
         <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">实战教程库</h1>
         <p class="text-xs sm:text-sm" style="color: var(--muted);">
-          共 <strong style="color: var(--ink);">{tutorials.length} 篇</strong> 完整跑通的长文实战（约 {formatCharsWan(tutorials)} 万字）· 由 Frontmatter 自动聚合生成
+          共 <strong style="color: var(--ink);">{tutorials.length} 篇</strong> 完整跑通的长文实战（约 {formatCharsWan(tutorials)} 万字）
         </p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2 text-xs">
-        <label class="flex items-center gap-1.5 f-card px-3 py-1.5" style="border-radius: 999px;">
+        <label class="min-h-[38px] flex items-center gap-1.5 f-card px-3 py-1" style="border-radius: 999px;">
           <span style="color: var(--subtle);">排序</span>
           <select
             id="archive-sort"
-            class="bg-transparent outline-none font-medium cursor-pointer"
+            class="bg-transparent outline-none font-medium cursor-pointer text-sm sm:text-xs"
             style="color: var(--ink);"
           >
             <option value="updated">最近更新</option>
@@ -48,22 +48,32 @@ const topTags = [...tagCounts.entries()]
         </label>
         <button
           type="button"
-          data-open-cmd
-          class="f-card px-3 py-1.5 cursor-pointer font-medium"
+          id="btn-toggle-mobile-tags"
+          class="sm:hidden min-h-[38px] f-card px-3 py-1.5 cursor-pointer font-medium inline-flex items-center gap-1"
           style="border-radius: 999px; color: var(--muted);"
         >
-          ⌘K 全文搜索
+          <span id="mobile-tags-label">标签筛选</span>
+          <span>▾</span>
+        </button>
+        <button
+          type="button"
+          data-open-cmd
+          class="min-h-[38px] f-card px-3 py-1.5 cursor-pointer font-medium inline-flex items-center gap-1"
+          style="border-radius: 999px; color: var(--muted);"
+        >
+          <span class="hidden sm:inline font-mono">⌘K</span>
+          <span>全文搜索</span>
         </button>
       </div>
     </div>
 
-    <!-- Category Pills -->
-    <div class="flex flex-wrap items-center gap-2" id="archive-cats">
+    <!-- Category Pills (single horizontal scroll row on mobile so articles appear immediately above the fold) -->
+    <div class="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-2 pb-0.5 -mx-3.5 px-3.5 sm:mx-0 sm:px-0" id="archive-cats">
       {categories.map((cat, idx) => (
         <button
           type="button"
           data-filter-cat={cat}
-          class={`px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition ${
+          class={`shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition inline-flex items-center ${
             idx === 0 ? 'f-gradient-btn' : 'f-card'
           }`}
           style={idx === 0 ? '' : 'color: var(--muted);'}
@@ -73,13 +83,13 @@ const topTags = [...tagCounts.entries()]
       ))}
     </div>
 
-    <!-- Hot Tag Chips -->
-    <div class="flex flex-wrap items-center gap-1.5 text-xs" id="archive-tags">
+    <!-- Hot Tag Chips (collapsed behind toggle on mobile, always visible on desktop) -->
+    <div class="hidden sm:flex flex-wrap items-center gap-1.5 text-xs" id="archive-tags">
       <span class="mr-1" style="color: var(--subtle);">标签速筛：</span>
       <button
         type="button"
         data-filter-tag=""
-        class="px-2.5 py-1 rounded-lg f-pill font-medium cursor-pointer"
+        class="min-h-[34px] px-2.5 py-1 rounded-lg f-pill font-medium cursor-pointer"
       >
         全部标签
       </button>
@@ -87,7 +97,7 @@ const topTags = [...tagCounts.entries()]
         <button
           type="button"
           data-filter-tag={tag}
-          class="px-2.5 py-1 rounded-lg f-surface-2 cursor-pointer transition hover:opacity-85"
+          class="min-h-[34px] px-2.5 py-1 rounded-lg f-surface-2 cursor-pointer transition hover:opacity-85"
           style="color: var(--muted);"
         >
           #{tag} <span class="opacity-65">{cnt}</span>
@@ -96,7 +106,7 @@ const topTags = [...tagCounts.entries()]
     </div>
 
     <!-- Article Cards Grid -->
-    <div id="archive-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div id="archive-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
       {tutorials.map((t) => (
         <a
           href={t.url}
@@ -108,14 +118,14 @@ const topTags = [...tagCounts.entries()]
           data-date={formatDate(t.date)}
           data-updated={formatDate(t.updated)}
           data-chars={t.chars}
-          class="f-card f-card-interactive p-5 no-underline flex flex-col justify-between gap-3.5"
+          class="f-card f-card-interactive p-4 sm:p-5 no-underline flex flex-col justify-between gap-3"
           style="color: var(--ink);"
         >
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2 text-xs">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="px-2 py-0.5 rounded-md f-pill font-medium shrink-0">{t.category}</span>
-                <span class="truncate" style="color: var(--subtle);">{t.series}</span>
+                <span class="hidden sm:inline truncate" style="color: var(--subtle);">{t.series}</span>
               </div>
               <span class="font-mono shrink-0" style="color: var(--subtle);">
                 {t.readMin}m · {(t.chars / 1000).toFixed(1)}k字
@@ -135,7 +145,7 @@ const topTags = [...tagCounts.entries()]
               <span data-read-badge={t.slug} class="hidden font-sans font-semibold" style="color: var(--accent);">✓ 已读</span>
             </div>
             <div class="flex flex-wrap gap-1.5">
-              {t.tags.slice(0, 4).map((tag) => <span>#{tag}</span>)}
+              {t.tags.slice(0, 3).map((tag) => <span>#{tag}</span>)}
             </div>
           </div>
         </a>
@@ -149,17 +159,17 @@ const topTags = [...tagCounts.entries()]
     <!-- Encrypted / Private Guides Section (noindex, direct unlock) -->
     {SITE.privateGuides.length > 0 && (
       <section class="pt-4 space-y-3">
-        <div class="flex items-center justify-between text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-1 text-xs">
           <span class="font-bold" style="color: var(--subtle);">🔒 私密加密手册（需密码解锁 · 不被搜索引擎收录）</span>
-          <span style="color: var(--subtle);">按 ⌘K 搜关键词（如「假期 / 香港」）也可直达</span>
+          <span class="hidden sm:inline" style="color: var(--subtle);">按 ⌘K 搜关键词（如「假期 / 香港」）也可直达</span>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
           {SITE.privateGuides.map((g) => (
             <a
               href={g.url}
               target="_blank"
               rel="noopener noreferrer"
-              class="f-card f-card-interactive p-5 no-underline flex flex-col justify-between gap-3"
+              class="f-card f-card-interactive p-4 sm:p-5 no-underline flex flex-col justify-between gap-3"
               style="color: var(--ink);"
             >
               <div class="space-y-2">
@@ -170,9 +180,9 @@ const topTags = [...tagCounts.entries()]
                 <h2 class="text-base font-bold leading-snug">{g.title}</h2>
                 <p class="text-xs leading-relaxed" style="color: var(--muted);">{g.description}</p>
               </div>
-              <div class="flex items-center justify-between pt-3 border-t text-xs" style="border-color: var(--line);">
-                <span class="font-mono" style="color: var(--subtle);">{g.url}</span>
-                <span class="font-semibold" style="color: var(--accent);">输入密码解锁 ↗</span>
+              <div class="flex items-center justify-between gap-3 pt-3 border-t text-xs" style="border-color: var(--line);">
+                <span class="font-mono truncate min-w-0" style="color: var(--subtle);">{g.url}</span>
+                <span class="font-semibold shrink-0 whitespace-nowrap" style="color: var(--accent);">输入密码解锁 ↗</span>
               </div>
             </a>
           ))}
@@ -187,12 +197,25 @@ const topTags = [...tagCounts.entries()]
         var grid = document.getElementById('archive-grid');
         var sortEl = document.getElementById('archive-sort');
         var emptyEl = document.getElementById('archive-empty');
+        var tagsBox = document.getElementById('archive-tags');
+        var tagsToggle = document.getElementById('btn-toggle-mobile-tags');
+        var tagsLabel = document.getElementById('mobile-tags-label');
         if (!grid) return;
 
         var params = new URLSearchParams(window.location.search);
         var activeCat = params.get('cat') || '全部';
         var activeTag = params.get('tag') || '';
         var activeSort = 'updated';
+
+        function syncTagToggleLabel() {
+          if (tagsLabel) {
+            tagsLabel.textContent = activeTag ? ('#' + activeTag) : '标签筛选';
+          }
+          if (tagsToggle) {
+            tagsToggle.style.color = activeTag ? 'var(--accent)' : 'var(--muted)';
+            tagsToggle.style.borderColor = activeTag ? 'var(--accent-border)' : 'var(--line)';
+          }
+        }
 
         function syncFilterButtons() {
           document.querySelectorAll('[data-filter-cat]').forEach(function (b) {
@@ -207,9 +230,8 @@ const topTags = [...tagCounts.entries()]
             b.classList.toggle('f-surface-2', !on);
             b.style.color = on ? 'var(--accent)' : 'var(--muted)';
           });
+          syncTagToggleLabel();
         }
-        syncFilterButtons();
-        apply();
 
         function apply() {
           var cards = Array.from(grid.querySelectorAll('[data-article-card]'));
@@ -236,17 +258,28 @@ const topTags = [...tagCounts.entries()]
           if (emptyEl) emptyEl.classList.toggle('hidden', visible > 0);
         }
 
+        if (activeTag && tagsBox) {
+          tagsBox.classList.remove('hidden');
+          tagsBox.classList.add('flex');
+        }
+        syncFilterButtons();
+        apply();
+
+        if (tagsToggle && tagsBox && !tagsToggle.dataset.bound) {
+          tagsToggle.dataset.bound = '1';
+          tagsToggle.addEventListener('click', function () {
+            var isHidden = tagsBox.classList.contains('hidden');
+            tagsBox.classList.toggle('hidden', !isHidden);
+            tagsBox.classList.toggle('flex', isHidden);
+          });
+        }
+
         document.querySelectorAll('[data-filter-cat]').forEach(function (btn) {
           if (btn.dataset.bound) return;
           btn.dataset.bound = '1';
           btn.addEventListener('click', function () {
             activeCat = btn.getAttribute('data-filter-cat') || '全部';
-            document.querySelectorAll('[data-filter-cat]').forEach(function (b) {
-              var on = b.getAttribute('data-filter-cat') === activeCat;
-              b.classList.toggle('f-gradient-btn', on);
-              b.classList.toggle('f-card', !on);
-              b.style.color = on ? '#ffffff' : 'var(--muted)';
-            });
+            syncFilterButtons();
             apply();
           });
         });
@@ -256,12 +289,7 @@ const topTags = [...tagCounts.entries()]
           btn.dataset.bound = '1';
           btn.addEventListener('click', function () {
             activeTag = btn.getAttribute('data-filter-tag') || '';
-            document.querySelectorAll('[data-filter-tag]').forEach(function (b) {
-              var on = (b.getAttribute('data-filter-tag') || '') === activeTag;
-              b.classList.toggle('f-pill', on);
-              b.classList.toggle('f-surface-2', !on);
-              b.style.color = on ? 'var(--accent)' : 'var(--muted)';
-            });
+            syncFilterButtons();
             apply();
           });
         });
