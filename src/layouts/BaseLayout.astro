@@ -85,6 +85,7 @@ const jsonLd = articleMeta
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content={SITE.title} />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="theme-color" content="#07090f" id="meta-theme-color" />
@@ -161,6 +162,12 @@ const jsonLd = articleMeta
     <ClientRouter />
   </head>
   <body class="min-h-screen flex flex-col">
+    <!-- Pull-to-Refresh Pill (active in iOS/Android Standalone App & WebViews where native PTR is absent) -->
+    <div id="xhx-ptr-pill" class="xhx-ptr-pill" data-state="idle" aria-live="polite">
+      <span class="xhx-ptr-icon" aria-hidden="true">↓</span>
+      <span id="xhx-ptr-label">下拉刷新</span>
+    </div>
+
     <Navbar
       currentPath={normalizedPath}
       articleTitle={articleMeta?.shortTitle}
@@ -347,6 +354,134 @@ const jsonLd = articleMeta
               mobMenu.classList.add('hidden');
             }
           });
+        }
+
+        // Global Pull-to-Refresh for iOS/Android Standalone PWA & In-App WebViews
+        if (!window.__xhxPtrBound) {
+          window.__xhxPtrBound = true;
+          var isStandaloneLike =
+            window.navigator.standalone === true ||
+            (window.matchMedia && (
+              window.matchMedia('(display-mode: standalone)').matches ||
+              window.matchMedia('(display-mode: fullscreen)').matches ||
+              window.matchMedia('(display-mode: minimal-ui)').matches
+            )) ||
+            /MicroMessenger|QQ\/|Weibo/i.test(navigator.userAgent || '');
+
+          if (isStandaloneLike) {
+            var ptrActive = false;
+            var ptrReady = false;
+            var ptrRefreshing = false;
+            var startX = 0;
+            var startY = 0;
+            var THRESHOLD = 74;
+
+            function anyModalOpen() {
+              var ids = ['cmd-palette-modal', 'mermaid-lightbox', 'mobile-toc-sheet', 'theme-studio-popover'];
+              return ids.some(function (id) {
+                var el = document.getElementById(id);
+                return el && !el.classList.contains('hidden');
+              });
+            }
+
+            function hasScrolledParent(node) {
+              var cur = node;
+              while (cur && cur !== document.body && cur !== document.documentElement) {
+                if (cur.scrollTop > 0) return true;
+                cur = cur.parentElement;
+              }
+              return false;
+            }
+
+            function setPtrUI(state, offsetY) {
+              var pill = document.getElementById('xhx-ptr-pill');
+              var label = document.getElementById('xhx-ptr-label');
+              var icon = pill && pill.querySelector('.xhx-ptr-icon');
+              if (!pill || !label) return;
+              pill.dataset.state = state;
+              if (state === 'idle') {
+                pill.style.transform = 'translate3d(-50%, -24px, 0) scale(0.92)';
+                label.textContent = '下拉刷新';
+                if (icon) icon.textContent = '↓';
+              } else if (state === 'pull') {
+                pill.style.transform = 'translate3d(-50%, ' + offsetY.toFixed(1) + 'px, 0) scale(1)';
+                label.textContent = '下拉刷新';
+                if (icon) icon.textContent = '↓';
+              } else if (state === 'ready') {
+                pill.style.transform = 'translate3d(-50%, ' + offsetY.toFixed(1) + 'px, 0) scale(1)';
+                label.textContent = '松手刷新';
+                if (icon) icon.textContent = '↓';
+              } else if (state === 'loading') {
+                pill.style.transform = 'translate3d(-50%, 14px, 0) scale(1)';
+                label.textContent = '正在刷新…';
+                if (icon) icon.textContent = '↻';
+              }
+            }
+
+            window.addEventListener('touchstart', function (e) {
+              if (ptrRefreshing || !e.touches || e.touches.length !== 1) return;
+              if (window.scrollY > 2 || anyModalOpen()) return;
+              var t = e.target;
+              if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+              if (hasScrolledParent(t)) return;
+              ptrActive = true;
+              ptrReady = false;
+              startX = e.touches[0].screenX;
+              startY = e.touches[0].screenY;
+            }, { passive: true });
+
+            window.addEventListener('touchmove', function (e) {
+              if (!ptrActive || ptrRefreshing || !e.touches || e.touches.length !== 1) return;
+              var dx = e.touches[0].screenX - startX;
+              var dy = e.touches[0].screenY - startY;
+              if (dy <= 0 || window.scrollY > 2) {
+                ptrActive = false;
+                ptrReady = false;
+                setPtrUI('idle', 0);
+                return;
+              }
+              if (Math.abs(dx) > 12 && Math.abs(dx) > dy * 0.85) {
+                ptrActive = false;
+                ptrReady = false;
+                setPtrUI('idle', 0);
+                return;
+              }
+              if (dy < 14) return;
+              var offset = Math.min(44, (dy - 14) * 0.42);
+              if (dy >= THRESHOLD) {
+                if (!ptrReady && navigator.vibrate) {
+                  try { navigator.vibrate(10); } catch (_) {}
+                }
+                ptrReady = true;
+                setPtrUI('ready', offset);
+              } else {
+                ptrReady = false;
+                setPtrUI('pull', offset);
+              }
+            }, { passive: true });
+
+            function finishPtr() {
+              if (!ptrActive) return;
+              ptrActive = false;
+              if (ptrReady && !ptrRefreshing) {
+                ptrRefreshing = true;
+                setPtrUI('loading', 14);
+                setTimeout(function () {
+                  window.location.reload();
+                }, 160);
+              } else {
+                ptrReady = false;
+                setPtrUI('idle', 0);
+              }
+            }
+
+            window.addEventListener('touchend', finishPtr, { passive: true });
+            window.addEventListener('touchcancel', function () {
+              ptrActive = false;
+              ptrReady = false;
+              if (!ptrRefreshing) setPtrUI('idle', 0);
+            }, { passive: true });
+          }
         }
 
         initShell();

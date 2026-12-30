@@ -156,6 +156,20 @@
       const cached = sessionStorage.getItem(SESSION_KEY);
       if (cached) tryUnlock(cached, false);
     } catch (e) {}
+
+    if (window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)) {
+      let sy = 0, sx = 0, armed = false;
+      window.addEventListener('touchstart', (e) => {
+        if (window.scrollY <= 2 && e.touches.length === 1) { sy = e.touches[0].screenY; sx = e.touches[0].screenX; armed = true; }
+      }, { passive: true });
+      window.addEventListener('touchend', (e) => {
+        if (!armed || !e.changedTouches.length) return;
+        armed = false;
+        const dy = e.changedTouches[0].screenY - sy;
+        const dx = Math.abs(e.changedTouches[0].screenX - sx);
+        if (window.scrollY <= 2 && dy >= 80 && dy > dx * 1.4) window.location.reload();
+      }, { passive: true });
+    }
   </script>
 </body>
 </html>

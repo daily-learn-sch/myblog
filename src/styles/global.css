@@ -207,15 +207,23 @@
 
   html {
     scroll-behavior: smooth;
+    overscroll-behavior-y: auto;
     background: var(--bg);
     background-attachment: fixed;
     color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Segoe UI", sans-serif;
   }
 
+  @media (max-width: 767px) {
+    html {
+      background-attachment: scroll;
+    }
+  }
+
   body {
     margin: 0;
     min-height: 100vh;
+    overscroll-behavior-y: auto;
     background-image:
       linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
       linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
@@ -315,6 +323,55 @@
 .flow-line {
   stroke-dasharray: 6 8;
   animation: dashFlow 1.4s linear infinite;
+}
+
+@keyframes xhxSpin {
+  to { transform: rotate(360deg); }
+}
+.xhx-ptr-pill {
+  position: fixed;
+  left: 50%;
+  top: calc(3.85rem + env(safe-area-inset-top));
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  background: var(--surface-solid);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-50%, -24px, 0) scale(0.92);
+  transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease;
+}
+.xhx-ptr-pill[data-state="pull"],
+.xhx-ptr-pill[data-state="ready"],
+.xhx-ptr-pill[data-state="loading"] {
+  opacity: 1;
+}
+.xhx-ptr-pill[data-state="ready"],
+.xhx-ptr-pill[data-state="loading"] {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+.xhx-ptr-icon {
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.18s ease;
+}
+.xhx-ptr-pill[data-state="ready"] .xhx-ptr-icon {
+  transform: rotate(180deg);
+}
+.xhx-ptr-pill[data-state="loading"] .xhx-ptr-icon {
+  animation: xhxSpin 0.75s linear infinite;
 }
 
 .line-clamp-2 {

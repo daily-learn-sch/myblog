@@ -193,6 +193,12 @@ const { searchIndex } = Astro.props;
           run: function () { window.__xhxSetTheme && window.__xhxSetTheme({ mode: mode === 'dark' ? 'light' : 'dark' }); }
         },
         {
+          id: 'reload-page',
+          label: '🔄 刷新当前页面',
+          keywords: '刷新 reload 重载 更新 refresh',
+          run: function () { window.location.reload(); }
+        },
+        {
           id: 'open-rss',
           label: '📡 打开 RSS 订阅源 (/rss.xml)',
           keywords: 'rss feed 订阅 xml',
